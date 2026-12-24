@@ -1,0 +1,148 @@
+"""Use the AI the person already has. Text goes in, text comes out.
+
+No engine may touch files or run commands. Only a call with web=True can reach the internet, and
+staff.py makes sure that such a call never carries the private profile.
+"""
+
+import json
+import os
+import shutil
+import subprocess
+import tempfile
+from urllib.error import URLError
+from urllib.request import Request, urlopen
+
+OLLAMA = os.environ.get("OLLAMA_HOST", "127.0.0.1:11434")
+OLLAMA = (OLLAMA if "://" in OLLAMA else f"http://{OLLAMA}").replace("0.0.0.0", "127.0.0.1")
+LABELS = {
+    "claude": "Claude Code",
+    "codex": "Codex",
+    "ollama": "Ollama (runs on this computer)",
+}
+MODELS = {"claude": ["sonnet", "opus", "haiku"], "codex": []}
+WEB = ("claude",)  # Codex joins once its web search is proven to work without file access
+# Codex reads files through its shell, so the shell is switched off rather than sandboxed.
+CODEX_OFF = (
+    "shell_tool unified_exec apps plugins hooks memories multi_agent view_image image_generation "
+    "browser_use computer_use in_app_browser"
+).split()
+
+
+class EngineError(Exception):
+    """A problem worded for the person who sees it."""
+
+
+def command(engine, model, web):
+    """The exact command line. Tests check that no engine is given files or a shell."""
+    if web and engine not in WEB:
+        raise EngineError(f"{LABELS[engine]} has no web access in life.co.")
+    program = shutil.which(engine) or engine
+    if engine == "claude":
+        tools = "WebSearch,WebFetch" if web else ""
+        line = [program, "-p", "--no-session-persistence", "--safe-mode", "--strict-mcp-config"]
+        line += ["--tools", tools]
+        return line + (["--allowedTools", tools] if web else []) + ["--model", model or "sonnet"]
+    if engine == "codex":
+        line = [program, "exec", "--ephemeral", "--skip-git-repo-check"]
+        line += ["--ignore-user-config", "--sandbox", "read-only"]
+        for feature in CODEX_OFF:
+            line += ["--disable", feature]
+        return line + ["--color", "never"] + (["--model", model] if model else []) + ["-"]
+    raise EngineError(f"There is no engine called {engine}.")
+
+
+def local_models():
+    try:
+        with urlopen(f"{OLLAMA}/api/tags", timeout=1.5) as reply:
+            return [m["name"] for m in json.load(reply)["models"] if "embed" not in m["name"]]
+    except (URLError, OSError, KeyError, ValueError):
+        return []
+
+
+def found():
+    """Engines ready on this computer, best first."""
+    ready = [name for name in ("claude", "codex") if shutil.which(name)]
+    models = local_models()
+    rows = [{"id": e, "label": LABELS[e], "models": MODELS[e], "web": e in WEB} for e in ready]
+    if models:
+        rows.append({"id": "ollama", "label": LABELS["ollama"], "models": models, "web": False})
+    return rows
+
+
+def explain(engine, text):
+    low = text.lower()
+    label = LABELS[engine]
+    if any(w in low for w in ("usage limit", "rate limit", "429", "quota", "limit reached")):
+        return f"{label} has reached its usage limit. Wait for the reset or pick another engine."
+    if any(w in low for w in ("log in", "login", "unauthorized", "authenticate", "api key")):
+        return f"{label} is not signed in. Run `{engine}` once in a terminal, sign in, then retry."
+    if "unknown option" in low or "unexpected argument" in low:
+        return f"This version of {label} is too old. Update it, then retry."
+    last = text.strip().splitlines()[-1][:200] if text.strip() else "it gave no answer"
+    return f"{label} stopped: {last}"
+
+
+def ask(engine, model, prompt, web=False, timeout=420):
+    if engine == "ollama":
+        return ask_ollama(model, prompt, timeout)
+    with tempfile.TemporaryDirectory(prefix="lifeco-") as empty:
+        try:
+            done = subprocess.run(
+                command(engine, model, web),
+                input=prompt,
+                cwd=empty,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=timeout,
+            )
+        except FileNotFoundError:
+            raise EngineError(f"{LABELS[engine]} was not found on this computer.") from None
+        except subprocess.TimeoutExpired:
+            raise EngineError(f"{LABELS[engine]} took too long. Try again.") from None
+    if done.returncode or not done.stdout.strip():
+        raise EngineError(explain(engine, done.stderr + "\n" + done.stdout))
+    return done.stdout.strip()
+
+
+def ask_ollama(model, prompt, timeout):
+    model = model or next(iter(local_models()), "")
+    if not model:
+        raise EngineError("Ollama has no model yet. Run `ollama pull qwen3.5` first.")
+    body = {"model": model, "prompt": prompt, "stream": False, "think": False}
+    body["options"] = {"num_ctx": 16384, "temperature": 0.6}
+    request = Request(
+        f"{OLLAMA}/api/generate", json.dumps(body).encode(), {"Content-Type": "application/json"}
+    )
+    try:
+        with urlopen(request, timeout=timeout) as reply:
+            text = json.load(reply).get("response", "").strip()
+    except (URLError, OSError, ValueError) as problem:
+        raise EngineError(f"Ollama stopped: {str(problem)[:160]}") from None
+    if not text:
+        raise EngineError(f"{model} gave an empty answer. Try another model.")
+    return text
+
+
+def first_object(text):
+    """The first complete JSON object in an answer, or None."""
+    start = text.find("{")
+    while start >= 0:
+        try:
+            value, _ = json.JSONDecoder(strict=False).raw_decode(text[start:])
+            if isinstance(value, dict):
+                return value
+        except ValueError:
+            pass
+        start = text.find("{", start + 1)
+    return None
+
+
+def ask_json(ask_once, prompt, needs):
+    """Ask for a JSON object with the given keys, and give the engine a second chance."""
+    for extra in ("", "\n\nYour last answer could not be read. Reply with the JSON object only."):
+        value = first_object(ask_once(prompt + extra))
+        if value and all(key in value for key in needs):
+            return value
+    raise EngineError("The answer could not be read twice in a row. A larger model may help.")

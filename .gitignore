@@ -1,0 +1,8 @@
+# Yours. Never commit these.
+/you/
+/cases/
+
+__pycache__/
+.ruff_cache/
+.DS_Store
+*.tmp

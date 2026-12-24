@@ -1,0 +1,283 @@
+{
+ "staff": [
+  {
+   "key": "bargain",
+   "name": "Bargain hunter",
+   "job": "Finds what you overpay for: insurance, cards, subscriptions, bills and big purchases.",
+   "sees_you": true,
+   "web": false,
+   "team": "Money"
+  },
+  {
+   "key": "builder",
+   "name": "Builder",
+   "job": "Works out how it actually gets done, in what order, with what you have.",
+   "sees_you": true,
+   "web": false,
+   "team": "Work"
+  },
+  {
+   "key": "career",
+   "name": "Career partner",
+   "job": "Helps with jobs, raises and what to do next, using only what you have truly done.",
+   "sees_you": true,
+   "web": false,
+   "team": "Work"
+  },
+  {
+   "key": "chief",
+   "name": "Chief of staff",
+   "job": "Runs the meeting and writes the one page you decide on.",
+   "sees_you": true,
+   "web": false,
+   "team": "Front office"
+  },
+  {
+   "key": "coach",
+   "name": "Coach",
+   "job": "Plans training, sleep and habits you will still keep in three months.",
+   "sees_you": true,
+   "web": false,
+   "team": "Home"
+  },
+  {
+   "key": "cook",
+   "name": "Cook",
+   "job": "Plans meals around your time, budget and what is in the kitchen.",
+   "sees_you": true,
+   "web": false,
+   "team": "Home"
+  },
+  {
+   "key": "editor",
+   "name": "Editor",
+   "job": "Makes your writing clear and keeps it sounding like you.",
+   "sees_you": true,
+   "web": false,
+   "team": "Work"
+  },
+  {
+   "key": "guardian",
+   "name": "Guardian",
+   "job": "Looks out for you: health, money, privacy, law and the people close to you.",
+   "sees_you": true,
+   "web": false,
+   "team": "Front office"
+  },
+  {
+   "key": "negotiator",
+   "name": "Negotiator",
+   "job": "Prepares you for a hard conversation.",
+   "sees_you": true,
+   "web": false,
+   "team": "Work"
+  },
+  {
+   "key": "numbers",
+   "name": "Numbers",
+   "job": "Puts a price, a time and odds on it.",
+   "sees_you": true,
+   "web": false,
+   "team": "Money"
+  },
+  {
+   "key": "outsider",
+   "name": "Outsider",
+   "job": "Speaks for the person on the other side: the customer, the boss, the reader, the friend.",
+   "sees_you": false,
+   "web": false,
+   "team": "Research"
+  },
+  {
+   "key": "planner",
+   "name": "Planner",
+   "job": "Plans the big money: savings, taxes, debt and the goals that are years away.",
+   "sees_you": true,
+   "web": false,
+   "team": "Money"
+  },
+  {
+   "key": "researcher",
+   "name": "Researcher",
+   "job": "Looks things up on the web. Never sees anything about you.",
+   "sees_you": false,
+   "web": true,
+   "team": "Research"
+  },
+  {
+   "key": "scientist",
+   "name": "Scientist",
+   "job": "Turns an argument into a test you can run.",
+   "sees_you": false,
+   "web": false,
+   "team": "Research"
+  },
+  {
+   "key": "skeptic",
+   "name": "Skeptic",
+   "job": "Tries to prove everyone wrong. Knows nothing about you or who said what.",
+   "sees_you": false,
+   "web": false,
+   "team": "Front office"
+  },
+  {
+   "key": "teacher",
+   "name": "Teacher",
+   "job": "Teaches you something hard, one step at a time.",
+   "sees_you": true,
+   "web": false,
+   "team": "Research"
+  },
+  {
+   "key": "traveler",
+   "name": "Travel planner",
+   "job": "Plans trips around what you enjoy and how tired you will be.",
+   "sees_you": true,
+   "web": false,
+   "team": "Home"
+  },
+  {
+   "key": "twin",
+   "name": "Your twin",
+   "job": "Learns how you decide and guesses what you will do. The guess stays sealed until you choose.",
+   "sees_you": true,
+   "web": false,
+   "team": "Front office"
+  }
+ ],
+ "case": {
+  "id": "20261224-we-want-a-week-at-the-sea-in-august-d3ca",
+  "question": "We want a week at the sea in August. It costs about $2,400 and we save almost nothing. Where does the money come from?",
+  "state": "done",
+  "team": [
+   "bargain",
+   "planner",
+   "traveler",
+   "numbers"
+  ],
+  "web_questions": [
+   "In the United States, how much do drivers typically save by comparing car insurance quotes after staying with one insurer for many years, and do low-mileage or pay-per-mile policies lower the cost for an older car driven very few miles?",
+   "What are the lowest-cost ways for a family with one child to spend a week at a United States beach in August, such as camping, cabins, shared rentals or arriving on weekdays, and what do these typically cost per night?",
+   "What do lower-cost prepaid or discount carrier phone plans in the United States typically cost per month for two lines, compared with major carrier plans?"
+  ],
+  "facts": "- **Car insurance, switching.** In a LendingTree survey of 1,999 U.S. adults (February 2025), 92% of people who switched insurers saved money. 63% saved at least $100 a year, and 22% saved $200 or more. 54% did not get other quotes at their last renewal. [LendingTree](https://www.lendingtree.com/insurance/switching-insurers-survey/)\n- **Car insurance, long-time customers.** I could not find a first-hand source on how much people save after many years with one insurer. Several pages say insurers charge loyal customers more (\"price optimization\"). I could not open the 2015 NPR story on it, so I can't confirm that claim.\n- **Pay-per-mile.** Lemonade (which owns Metromile) says low-mileage drivers can save \"as much as 40% a year.\" Its example is $29 a month plus 6 cents a mile, so 250 miles a month costs about $44. Lemonade says these numbers are hypothetical. [Lemonade](https://www.lemonade.com/car/explained/pay-per-mile-car-insurance/)\n- **Pay-per-mile, Nationwide.** Nationwide's SmartMiles page blocked me, so I can't confirm the savings figures other sites give for it.\n- **Beach camping.** At San Clemente State Beach in California, tent sites cost $45 to $50 a night and RV sites with hookups cost $70. Each reservation adds $8.25, and each extra vehicle is $15 a night. Prices checked December 2026. [California State Parks](https://www.parks.ca.gov/sanclemente)\n- **Beach cabins, shared rentals, weekday arrival.** I could not answer this part from pages I read. Florida State Parks and AirDNA blocked me, and the national park page for Assateague does not list campsite prices.\n- **Visible, two lines.** Visible costs $25 a month per line, with taxes and fees included. Two lines are $50 a month. A promo code takes $6 off each line for new members. Prices checked December 2026. [Visible](https://www.visible.com/plans)\n- **Mint Mobile.** WhistleOut says Mint gives discounts for extra lines and makes you prepay for 3, 6 or 12 months. Mint's own page blocked me, so I could not confirm the two-line price. [WhistleOut](https://www.whistleout.com/CellPhones/Guides/mint-vs-visible)\n- **Verizon.** One line costs $30 a month, but only with AutoPay and a $15 monthly discount for switching from another carrier. Four lines cost $100 a month as a promotion. Taxes and fees are extra. The page does not show a two-line price. Checked December 2026. [Verizon](https://www.verizon.com/plans/unlimited/)\n- **Not answered.** I could not find two-line prices for Mint, T-Mobile, AT&T or Verizon, so I can't give a two-line comparison with the big carriers. T-Mobile's page blocked me.",
+  "positions": [
+   {
+    "who": "bargain",
+    "stance": "Fund the trip from monthly bills, not savings or the credit card. Switch both phones to Visible now and get car insurance quotes this month. Then move the difference, plus about $150 a month from eating out, into a separate trip account each payday from January through July.",
+    "because": [
+     "Phones are the surest win. Visible is $50 a month for two lines with taxes included, against your $165. That saves about $115 a month, or about $800 by August, and it is a one-time switch with no daily app.",
+     "Car insurance is your biggest recurring bill at $2,856 a year, and you have not compared in nine years. In one survey most switchers saved, often $100 to $200 a year. I do not know your rates. Ask about pay-per-mile for the 2013 car, since it goes only about 60 miles a week. A good quote is lower for the same liability limits and deductibles, not just lower.",
+     "Phones plus about $150 a month less on takeout gives roughly $1,850 by August. Insurance savings and a few months of piano lesson money should cover the rest. That works only if the money moves to the trip account on payday, before it gets spent.",
+     "Do not charge the trip at 24%. Do not spend the $900 either. Lesson income stops in summer, so that cushion matters most in August."
+    ],
+    "confidence": 70,
+    "would_change_my_mind": "If your phones are on a contract or a payment plan with a large payoff, or if the insurance quotes come back no lower for the same coverage, the plan falls short. Then the trip cost has to drop, for example camping at a state beach instead of renting."
+   },
+   {
+    "who": "traveler",
+    "stance": "Pay for it with monthly savings starting in January, not the credit card or your $900 cushion. Switching phones and trimming takeout can set aside about $265 a month, which comes to roughly $1,850 by August. Close the remaining gap by getting insurance quotes or choosing cheaper lodging, such as a campsite.",
+    "because": [
+     "Phones are the surest cut. Visible lists two lines at $50 a month with taxes included, versus your $165. That frees about $115 a month, or roughly $800 by August. Check the price before you switch.",
+     "Cutting eating out from $420 to about $270 frees $150 a month. You know how to cook for a crowd, so this is a cut you can actually keep.",
+     "You have never compared car insurance in nine years. A pay-per-mile quote for the 2013 car, which goes about 60 miles a week, could help. I cannot promise a number. The one source I have says 63% of people who switched saved at least $100 a year.",
+     "Your listed bills come to about $3,740 of $5,900. I do not know where the other roughly $2,150 goes. One month of writing it down, talked over on a Sunday, may turn up more than any cut I can name."
+    ],
+    "confidence": 70,
+    "would_change_my_mind": "If that unlisted $2,150 turns out to be fixed costs you cannot touch, such as childcare or medical bills, then $1,850 is out of reach and the trip should shrink, for example to fewer nights or camping close to home."
+   },
+   {
+    "who": "planner",
+    "stance": "Pay for the trip from two monthly cuts, about $345 a month from January through July into a separate account. Do not use the $900 or the credit card. That means the card stays at $120 a month this year, which is a choice you and your partner should make on purpose this Sunday.",
+    "because": [
+     "$2,400 over the 7 months from January to July is about $343 a month.",
+     "Moving both phones to Visible at $50 a month, if coverage works where you live, frees about $115. Cutting eating out from $420 to $220 frees $200. Together that is about $315 a month, or about $2,200 by August. Cancel one or two of the five subscriptions, or shop the car insurance, to close the last $200.",
+     "The $900 is your only cushion for a bad month. The card already costs about $42 a month in interest at 24%. Putting the trip on it would make both problems worse.",
+     "The same $315 could instead pay off the card in about 6 months. You cannot do both this year. I would choose the sea because you said it matters to you. Any extra from the insurance quotes should go to the card."
+    ],
+    "confidence": 65,
+    "would_change_my_mind": "If your $5,900 does not include the $360 a month from piano lessons, or if your expenses not listed here already leave money unspent, the trip may be easier than this. In that case the card should get the extra first."
+   },
+   {
+    "who": "numbers",
+    "stance": "Pay for the trip from cuts, not from the $900 or the card. Switch phones and the old car's insurance in January, trim eating out by about $160 a month, and move $345 a month into a separate trip account on payday from January through July. That reaches $2,400, likely range $1,450 to $3,000.",
+    "because": [
+     "Phones are the most certain cut. Two lines at Visible cost $50 a month (source) against your $165, which saves about $115 a month or $805 by August. I do not know if your $165 includes phone payments. If it does, the savings shrink.",
+     "My estimates for the rest: about $160 a month less on eating out, from $420 to about $260, gives $1,120. Cutting two of five subscriptions saves about $30 a month, or $210. Repricing insurance saves $8 to $75 a month. The low end comes from LendingTree's $100 a year. The high end assumes pay-per-mile on the 2013 car, using Lemonade's hypothetical $44 a month example. I do not know your per-car split, so I used $40 a month, or $280.",
+     "Doing nothing means the trip goes on the 24% card or empties your $900 cushion. Either one gets you a bad August or a money argument. The best other use is paying down the $2,100 card. That saves you about $500 a year in interest. It is the better pure money move, but you said seeing the sea matters, and these cuts also cover your monthly costs going forward.",
+     "The deciding number is the eating-out cut of about $160 a month. It can come in about $65 a month low before you fall short. Below that, switch to a campsite, like San Clemente at $45 to $50 a night (source, but I do not know where you live), or add a fourth Tuesday student through May."
+    ],
+    "confidence": 68,
+    "would_change_my_mind": "If your $165 phone bill includes phone payments you cannot leave, or the $2,159 a month not shown in your list hides costs that are already rising, I would shrink the trip to a camping week and send the difference to the card."
+   }
+  ],
+  "objection": {
+   "objection": "Every answer, including the best one (Answer 4), counts the cuts as money in the trip account. But you already have about $2,150 a month that nobody can trace, and you save almost nothing, so cheaper phones and less takeout will most likely leak into that same untracked spending. The math works. The plan rests on a habit you have not shown yet, and the most common outcome is that savings from cuts quietly vanish.",
+   "missing": "Nobody asked whether $2,400 is a real quote or a guess, and August beach lodging books up early, so the price can rise before the money is saved.",
+   "cheap_test": "Switch the phones in January, set an automatic $345 transfer to a separate account on payday, and check in February whether that money is still there and checking did not run short."
+  },
+  "decision": {
+   "headline": "Automatic $345 payday transfer to a trip account, January through July",
+   "answer": "Pay for the sea with an automatic $345 transfer into a separate trip account each payday from January through July, which reaches $2,415, and keep both the $900 and the credit card out of it. The cuts are what keep your checking account from running short. Phones at Visible save about $115 a month and eating out down to about $260 saves $160, so $275 a month or $1,925 by August is in reach. The last $475, about $70 a month, has to come from dropping two of your five subscriptions and from car insurance quotes, and I do not know yet whether those will deliver. The skeptic is right that cuts with no automatic transfer usually vanish into the roughly $2,150 a month nobody has traced, so the transfer comes first, and February will show whether it holds.",
+   "next_steps": [
+    {
+     "what": "This Sunday, agree with your partner on the $345 transfer, on keeping the card at $120 a month this year, and on getting a real lodging price instead of the $2,400 guess.",
+     "who": "you"
+    },
+    {
+     "what": "Before switching, confirm Visible works at home and at school, and check whether your $165 includes payments on the phones themselves. Then switch in January and open the trip account with the automatic transfer.",
+     "who": "you"
+    },
+    {
+     "what": "Write a one-page insurance quote sheet: current limits and deductibles for both cars, a separate pay-per-mile line for the 2013 car at about 250 miles a month, and the questions to ask each insurer.",
+     "who": "bargain"
+    },
+    {
+     "what": "Write a list of August lodging types to price, including cabins, shared rentals and campsites, along with when each usually opens booking, so you can lock a price with an early deposit.",
+     "who": "traveler"
+    },
+    {
+     "what": "In late February, check whether the trip account holds two transfers and whether checking ran short or the card balance went up.",
+     "who": "you"
+    }
+   ],
+   "disagreement": "Bargain, traveler, numbers and planner all agree on the method and differ only on the eating-out cut, from $150 to $200 a month. Planner and numbers point out that the same money could pay off the $2,100 card in about six months and save about $500 a year in interest. That is the better money move, and choosing the sea is a choice you are making on purpose. The full agreement is itself a warning. All four assumed the cuts would land in savings, and none of them asked whether $2,400 is a real price. The skeptic caught both, so the plan now leads with the transfer and with a real quote.",
+   "change_my_mind": "If the February check shows checking ran short or the card balance grew, the cuts are leaking, and the trip should shrink to a campsite or a shorter stay instead of going on the card."
+  },
+  "sealed": true,
+  "verdict": "approved",
+  "note": "",
+  "work": [
+   {
+    "who": "bargain",
+    "what": "Write a one-page insurance quote sheet: current limits and deductibles for both cars, a separate pay-per-mile line for the 2013 car at about 250 miles a month, and the questions to ask each insurer.",
+    "file": "1-write-a-one-page-insurance-quote-sheet-c.md",
+    "text": "# Car Insurance Quote Sheet\n\n**Goal:** Get the same coverage for less. Your two cars cost $238 a month with the same company for nine years, and you have never compared. Set aside about two hours. It is worth it if it saves $100 a year or more. In one survey, 63% of people who switched saved at least $100 a year, and 22% saved $200 or more ([LendingTree](https://www.lendingtree.com/insurance/switching-insurers-survey/)). I do not know what you will get.\n\n## Step 1. Copy what you have now\n\nFind this on your declarations page. Your insurer's website or app has it, or call and ask them to email it.\n\n| | Car 1 | Car 2 (2013) |\n|---|---|---|\n| Year, make, model | [ ] | 2013 [ ] |\n| VIN | [ ] | [ ] |\n| Main driver | [ ] | [ ] |\n| Miles a year | [ ] | about 3,000 (60 a week) |\n| Bodily injury limits (per person / per accident) | [ ] | [ ] |\n| Property damage limit | [ ] | [ ] |\n| Uninsured / underinsured motorist | [ ] | [ ] |\n| Medical payments or PIP | [ ] | [ ] |\n| Collision deductible | [ ] | [ ] |\n| Comprehensive deductible | [ ] | [ ] |\n| Rental car, roadside help | [ ] | [ ] |\n| Cost for this car, if shown | [ ] | [ ] |\n| **Total now** | **$238 a month** | |\n\nAlso note: any tickets or claims in the last five years [ ], and whether a loan or lease requires full coverage on either car [ ].\n\n## Step 2. Get quotes with the same numbers\n\nGive every insurer the exact limits and deductibles from Step 1. A cheaper quote with lower limits is not cheaper.\n\n| Insurer | Both cars, per month | Same limits? | Same deductibles? | Notes |\n|---|---|---|---|---|\n| Current insurer (after you ask, see Step 4) | [ ] | yes | yes | |\n| [Big insurer #1] | [ ] | [ ] | [ ] | |\n| [Big insurer #2] | [ ] | [ ] | [ ] | |\n| Local independent agent (they quote several companies at once) | [ ] | [ ] | [ ] | |\n\n## Step 3. Price the 2013 car on pay-per-mile\n\nYou drive it about 250 miles a month. Pay-per-mile charges a base rate plus a few cents a mile.\n\n| Option | Base per month | Per mile | 250 miles | Total for this car | Car 1 elsewhere | Both cars |\n|---|---|---|---|---|---|---|\n| Lemonade (owns Metromile) | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |\n| Nationwide SmartMiles | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |\n\nLemonade's own example is $29 a month plus 6 cents a mile, about $44 for 250 miles, but it says those numbers are hypothetical ([Lemonade](https://www.lemonade.com/car/explained/pay-per-mile-car-insurance/)). I could not confirm Nationwide's numbers. Splitting the cars may cost you a multi-car discount, so compare the \"both cars\" column, not one car alone. Most of these use a plug-in device or an app. Ask whether you have to open the app, or whether it runs on its own.\n\n**Separate question, less coverage:** Look up the 2013 car's value on Kelley Blue Book: $[ ]. Ask each insurer what collision costs on that car alone: $[ ] a year. If you would not repair the car after a crash, dropping collision may be worth it. Talk it over Sunday. Keep it out of the main comparison.\n\n## Step 4. What to say\n\n**To each new insurer:**\n- \"I want a quote with these exact limits and deductibles.\" (Read from Step 1.)\n- \"What discounts do I qualify for? Teacher, multi-car, low mileage, paid in full, paperless, autopay, safe driver?\"\n- \"Is this the full price for six months, with all fees?\"\n- \"Does the price go up after the first term?\"\n\n**To your current insurer, after you have a lower quote:**\n- \"I have been with you nine years. I have a quote for $[ ] a month with the same coverage. Can you do better, or tell me what discounts I am missing?\"\n- A good answer: a specific new monthly price, same limits, starting at renewal or sooner. A weak answer: \"Rates are going up everywhere,\" with no number. Then switch.\n\n## Step 5. Switch safely\n\n- Start the new policy first. Cancel the old one only after the new one is active, with no gap, not even one day.\n- Ask the old insurer for a refund of any unused premium.\n- Write the monthly savings here: $[ ]. Tell the planner, so the trip account gap can be updated."
+   },
+   {
+    "who": "traveler",
+    "what": "Write a list of August lodging types to price, including cabins, shared rentals and campsites, along with when each usually opens booking, so you can lock a price with an early deposit.",
+    "file": "2-write-a-list-of-august-lodging-types-to.md",
+    "text": "# August Sea Week: Lodging to Price\n\nThe $2,400 is a guess. This sheet turns it into real prices. Price at least one option from each type below, then bring the numbers to a Sunday talk with your partner.\n\nEvery price and booking date here is **check before you go**. I could only confirm one real price, San Clemente State Beach. Florida State Parks, AirDNA and the Assateague campsite page blocked me or did not list prices.\n\n## Fill in first\n\n- Beach area: [where you want to go]\n- Longest drive you will do in one day: [hours]\n- Dates: [arrival] to [departure], [number] nights\n- People: 2 adults, 1 child, [number of cars]\n- Camping gear you already own: [tent, sleeping bags, stove, or none]\n- Most you can put down as a deposit by [month]: $[amount]. The trip account gets $345 each month, so in February it holds about $690. Do not use the $900 or the credit card for a deposit.\n\n## The types, cheapest first\n\n### 1. State or national park campsite\n- **Known price:** San Clemente State Beach, California. Tent sites $45 to $50 a night, RV sites with hookups $70. Each reservation adds $8.25. Each extra car is $15 a night. Seven nights in a tent site is about $350 plus the fee. Prices checked December 2026.\n- **When booking opens:** My understanding is that California state parks open about 6 months ahead, so August sites open around February. Florida state parks open about 11 months ahead, so August 2027 may already be open. Federal sites on Recreation.gov often open about 6 months ahead. I could not confirm any of these. Check the exact day and time, because beach sites in August can fill the morning they open.\n- **Watch for:** Gear you would have to buy. Fit with a nine-year-old. Whether you can cook there.\n- **This is the fallback** if the February check shows the money is leaking.\n\n### 2. Cabin at a state park or campground\n- **Price:** [check]\n- **When booking opens:** Usually the same system and window as the campsites in that park. Fewer of them exist, so they tend to go first.\n- **Watch for:** Whether you bring your own bedding. Whether it has a kitchen or just a grill outside.\n\n### 3. Private campground cabin or site\n- **Price:** [check]\n- **When booking opens:** Each one sets its own. Call and ask.\n- **Watch for:** Distance to the beach. Pool and showers.\n\n### 4. Whole rental house or condo, your family only\n- **Price:** [check]\n- **When booking opens:** No fixed date. Many owners and local rental agencies open next summer's calendar a year ahead. In beach towns, August often rents by the full week, Saturday to Saturday.\n- **Watch for:** Cleaning fee, service fee and taxes can add a lot to the nightly price. Always ask for the total.\n\n### 5. Shared rental with another family\n- **Price:** [total] split [how] = $[your share]\n- **When booking opens:** Same as type 4. The real deadline is when the other family says yes.\n- **Who might join:** [family name]\n- **Watch for:** Agree on the split and the cancellation rules in writing before anyone pays.\n\n### 6. Motel or hotel a few miles from the beach\n- **Price:** [check]\n- **When booking opens:** Usually anytime, often with free cancellation.\n- **Use it as:** A backup you can hold while you wait on better options. Set a reminder for the cancellation deadline.\n\n## Ask every place the same questions\n\n1. Total price for all nights, with every fee and tax?\n2. Is a midweek arrival, like Sunday or Monday, cheaper than Saturday?\n3. Deposit amount, and when is it due?\n4. When is the rest due? (It should fall after July, when the trip account is full.)\n5. If you cancel, how much do you get back, and until what date?\n6. Full kitchen? You cook for a crowd, and cooking most meals is a big saving on the trip.\n7. Can you walk to the beach? Where do you park?\n\n## Price sheet\n\n| Type | Place | Total for all nights | Deposit and due date | Rest due | Refund if you cancel | Kitchen | Walk to beach |\n|---|---|---|---|---|---|---|---|\n| Park campsite | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |\n| Cabin | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |\n| Private campground | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |\n| Whole rental | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |\n| Shared rental | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |\n| Motel | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |\n\nLodging is only part of the $2,400. Gas, food and beach costs come on top. Once you have a lodging total, the rest of the budget is $2,400 minus that number.\n\n## Timing\n\n- **January:** Fill in the top section. Look up the exact booking open date for each place you picked. Put those dates on the kitchen calendar.\n- **By early February:** Price types 4, 5 and 6. Hold a refundable motel if you find a good one.\n- **The day park booking opens:** Be ready at the opening time with your dates and a backup set of dates.\n- **Late February Sunday:** Compare the sheet with your partner. Choose one plan. Pay a deposit only if the trip account covers it and checking did not run short."
+   }
+  ],
+  "title": "Funding an August week at the sea",
+  "twin": {
+   "guess": "approve",
+   "why": "This is one clear plan built on an automatic transfer with no daily app, and the first step lands right in your Sunday money talk with your partner, though the unproven last $475 is the part most likely to make you push back.",
+   "right": true
+  },
+  "rounds": [
+   {
+    "headline": "Automatic $345 payday transfer to a trip account, January through July",
+    "choice": "approve",
+    "note": "",
+    "twin": {
+     "guess": "approve",
+     "why": "This is one clear plan built on an automatic transfer with no daily app, and the first step lands right in your Sunday money talk with your partner, though the unproven last $475 is the part most likely to make you push back.",
+     "right": true
+    }
+   }
+  ]
+ }
+}

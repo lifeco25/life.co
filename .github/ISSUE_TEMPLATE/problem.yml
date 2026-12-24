@@ -1,0 +1,24 @@
+name: Something went wrong
+description: It did not start, it stopped, or the page looks broken.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Please leave out anything private. Your portrait and your question are not needed.
+  - type: textarea
+    id: what
+    attributes:
+      label: What did you do, and what happened?
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Your system and your AI
+      placeholder: Windows 11, Python 3.13, Claude Code
+    validations:
+      required: true
+  - type: textarea
+    id: words
+    attributes:
+      label: The message on the page or in the terminal

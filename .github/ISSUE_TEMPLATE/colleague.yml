@@ -1,0 +1,16 @@
+name: Suggest a colleague
+description: Someone the table is missing.
+labels: [new colleague]
+body:
+  - type: input
+    id: who
+    attributes:
+      label: Who is it, and what is their job?
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Which question would they answer better than the staff we have?
+    validations:
+      required: true
