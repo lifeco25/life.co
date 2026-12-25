@@ -63,7 +63,7 @@ def visit(line, home, cwd):
         run.wait(10)
     found = {t["key"] for t in state["teams"]}
     assert found == TEAMS, f"teams: {found}"
-    assert example["case"]["slips"], "the example has no slips"
+    assert example["frames"], "the example has no meeting"
     return said
 
 
@@ -78,7 +78,7 @@ def pip(env):
 def check(base, wheel):
     source, home, env = base / "life.co", base / "home", base / "env"
     said = visit([sys.executable, str(source / "start.py")], home, source)
-    assert (source / "company" / "papers").is_dir(), "start.py did not keep papers next to itself"
+    assert (source / "company" / "documents").is_dir(), "start.py did not keep documents next to itself"
     assert not (home / "lifeco").exists(), "start.py used the home folder"
     assert str(source / "company") in said, said
 
@@ -87,9 +87,9 @@ def check(base, wheel):
 
     python = pip(env)[0]
     said = visit([str(Path(python).parent / "lifeco")], home, home)
-    assert (home / "lifeco" / "papers").is_dir(), "the lifeco command did not use the home folder"
+    assert (home / "lifeco" / "documents").is_dir(), "the lifeco command did not use the home folder"
     assert "made a folder" in said and str(home / "lifeco") in said, said
-    assert "Your papers are in" in visit([python, "-m", "lifeco"], home, home)
+    assert "Your documents are in" in visit([python, "-m", "lifeco"], home, home)
 
 
 def main():

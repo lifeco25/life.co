@@ -4,7 +4,7 @@ labels: [bug]
 body:
   - type: markdown
     attributes:
-      value: Please leave out anything private. Your papers and your question are not needed. If something private reached an AI outside, do not write it here. Use a private report instead (see SECURITY.md).
+      value: Please leave out anything private. Your documents and your question are not needed. If something private reached an AI outside, do not write it here. Use a private report instead (see SECURITY.md).
   - type: textarea
     id: what
     attributes:

@@ -1,4 +1,4 @@
-"""Read the papers a person drops on a team: notes, statements, old letters."""
+"""Read the documents a person gives to a team: notes, statements, old letters."""
 
 import re
 import shutil

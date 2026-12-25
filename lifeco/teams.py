@@ -8,6 +8,7 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 
 FIXED = ("front-office", "research")  # one runs the meetings, the other goes on the web
+OUTSIDE = ("notes", "documents", "answer")
 COLORS = ("mauve", "apricot", "rust", "taupe", "chestnut", "plum")
 
 
@@ -28,10 +29,13 @@ class Team:
     key: str
     name: str
     job: str
-    tells: str  # what it may tell the front office
-    keeps: str  # what never goes on a slip
-    cloud: bool  # may an AI outside this computer read its open papers?
+    tells: str  # what it may tell others
+    keeps: str  # what stays in the team
+    asks: tuple  # the teams it may ask. Empty means any of them
+    outside: str  # what a frontier model may get, always without names: see OUTSIDE
     web: bool
+    goal: str  # what the team is trying to deliver
+    wants: str  # the first document it could use
     color: str
     brief: str
     people: tuple
@@ -46,8 +50,10 @@ class Team:
 
     @property
     def card(self):
-        card = {k: v for k, v in asdict(self).items() if k not in ("brief", "people")}
-        return {**card, "people": [{"key": p.key, "name": p.name, "job": p.job} for p in self.people]}
+        return asdict(self)
+
+    def may_ask(self, key):
+        return key != self.key and key not in FIXED and (not self.asks or key in self.asks)
 
 
 def slug(text):
@@ -82,18 +88,24 @@ def parse(text, key):
             people.append(Person(slug(name), name.strip()[:40], job.strip()[:160], body.strip()[:4000]))
     if not people:
         raise BadFile("A team needs at least one person: a line such as `## Planner: What they do`.")
-    yes = lambda field, default: fields.get(field, default).lower() in ("yes", "true")  # noqa: E731
-    if yes("web", "no") and key != "research":
+    web = fields.get("web", "").lower() in ("yes", "true")
+    if web and key != "research":
         raise BadFile("Only Research goes on the web. Take out `web:` and the front office will ask.")
     color = fields.get("color", "").lower()
+    outside = fields.get("outside", "answer" if fields.get("cloud", "").lower() == "no" else "notes").lower()
+    if outside not in OUTSIDE:
+        raise BadFile("The `outside:` line says notes, documents or answer.")
     return Team(
         key=key,
         name=fields["name"][:24],
         job=fields["job"][:200],
         tells=fields["tells"][:300],
         keeps=fields["keeps"][:300],
-        cloud=yes("cloud", "yes"),
-        web=yes("web", "no"),
+        asks=tuple(slug(name) for name in fields.get("asks", "").split(",") if name.strip()),
+        outside=outside,
+        web=web,
+        goal=fields.get("goal", "")[:200],
+        wants=fields.get("wants", "")[:80],
         color=color if color in COLORS else COLORS[sum(map(ord, key)) % len(COLORS)],
         brief=brief.strip()[:4000],
         people=tuple(people),

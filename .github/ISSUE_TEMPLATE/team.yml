@@ -11,7 +11,7 @@ body:
   - type: textarea
     id: tells
     attributes:
-      label: What may its notes say, and what must they leave out?
+      label: What may other teams know, and what must stay in the team?
       description: Please describe kinds of things, not your own details.
     validations:
       required: true

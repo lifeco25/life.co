@@ -22,34 +22,71 @@ class Meeting(Case):
         key, case = self.hold()
         self.assertEqual([a["team"] for a in case["asked"]], ["money", "home"])
         self.assertEqual({a["sure"] for a in case["answers"]}, {80})
-        self.assertEqual({a["checked"] for a in case["answers"]}, {"Numbers", "Family"})
+        self.assertEqual({a["checked"] for a in case["answers"]}, {"numbers", "family"})
         self.company.decide(key, "approve")
         case = self.until(key, "done")
         self.assertEqual([w["team"] for w in case["work"]], ["money"])
         self.assertTrue((self.home / "cases" / key / "work" / case["work"][0]["file"]).exists())
         self.assertIn("# Rent first", (self.home / "cases" / key / "decision.md").read_text())
 
-    def test_the_web_sees_only_the_question_the_owner_cleared(self):
-        self.web = ["What do small boats cost? Write to me@example.com"]
-        key = self.company.open("Should I buy a boat?")
-        case = self.until(key, "door")
-        self.assertFalse(any(c["web"] for c in self.calls))
-        self.assertTrue(case["slips"][0]["marks"])
-        self.company.door(key, ["What do small boats cost?"])
-        self.until(key, "your call")
+    def test_the_web_gets_a_question_without_details(self):
+        self.web = ["What do small boats cost? Write to me@example.com", "What do small boats cost?"]
+        self.hold()
         online = [c["prompt"] for c in self.calls if c["web"]]
         self.assertEqual(len(online), 1)
-        self.assertIn("What do small boats cost?", online[0])
+        self.assertEqual(online[0].count("- What do small boats cost?"), 1)
         self.assertNotIn("Should I buy a boat?", online[0])
 
-    def test_one_team_can_be_asked_directly(self):
-        _, case = self.hold(team="work")
-        self.assertEqual([a["team"] for a in case["asked"]], ["work"])
-        with self.assertRaises(teams.BadFile):
-            self.company.open("Should I buy a boat?", team="research")
+    def test_a_team_can_be_asked_by_name(self):
+        _, case = self.hold("@work @Health, should I buy a boat?")
+        self.assertEqual([a["team"] for a in case["asked"]], ["work", "health"])
+        self.assertEqual(case["question"], "should I buy a boat?")
+        asked = self.company.mentions("Ask @home what @nobody, @front-office or me@money.example think")
+        self.assertEqual(asked, ("Ask Home what @nobody, Front office or me@money.example think", ["home"]))
+
+    def test_the_owner_can_follow_who_talks_to_whom(self):
+        self.put("home", "calendar.txt", "Free in July.")
+        self.consult = [("money", "home", "When is the boat needed?")]
+        key, case = self.hold()
+        said = [(line["from"], line["to"], line["kind"]) for line in case["talk"]]
+        for line in (
+            ("you", "front-office", "asks"),
+            ("front-office", "money", "asks"),
+            ("money", "home", "asks"),
+            ("home", "money", "answers"),
+            ("money", "money", "checks"),
+            ("money", "front-office", "answers"),
+            ("front-office", "front-office", "objects"),
+            ("front-office", "you", "proposes"),
+        ):
+            self.assertIn(line, said)
+        self.assertEqual(case["doing"], {})
+        self.company.decide(key, "approve")
+        self.assertEqual(self.until(key, "done")["talk"][-1]["kind"], "hands over")
+
+    def test_a_question_to_the_owner_waits_and_the_answer_is_kept(self):
+        self.asks, self.wish = ["money"], "When does the loan end?"
+        key, case = self.hold()
+        self.assertEqual([(q["team"], q["answer"]) for q in case["questions"]], [("money", "")])
+        self.wish = ""
+        self.calls.clear()
+        self.company.answer_team(key, 0, "In April.")
+        case = self.until(key, "your call")
+        self.assertEqual([q["answer"] for q in case["questions"]], ["In April."])
+        self.assertTrue(any("When does the loan end? In April." in c["prompt"] for c in self.calls))
+        self.assertIn("In April.", self.company.documents("money")[0][1].text)
+
+    def test_the_owner_ticks_off_their_own_steps(self):
+        key, _ = self.hold()
+        self.company.decide(key, "approve")
+        self.until(key, "done")
+        self.company.tick(key, 1)
+        self.assertEqual(self.company.case(key)["ticked"], [1])
+        self.company.tick(key, 1)
+        self.assertEqual(self.company.case(key)["ticked"], [])
 
     def test_the_guess_stays_sealed_until_the_decision(self):
-        self.put("front-office", "open", "about-you.md", "You like tea.")
+        self.put("front-office", "about-you.md", "You like tea.")
         key, case = self.hold()
         self.assertTrue(case["sealed"])
         self.assertNotIn("small tests", json.dumps(case))
@@ -64,7 +101,7 @@ class Meeting(Case):
         self.until(key, "your call")
         checks = [c["prompt"] for c in self.calls if "wrote this draft" in c["prompt"]]
         self.assertTrue(checks and all("Too expensive for me" in p for p in checks))
-        self.assertEqual(self.company.names("front-office", "open"), ["what-good-looks-like.md"])
+        self.assertEqual(self.company.names("front-office"), ["what-good-looks-like.md"])
 
     def test_a_problem_is_shown_and_can_be_retried(self):
         def limit(*args, **kwargs):
@@ -111,7 +148,11 @@ class Teams(Case):
             for person in team.people:
                 self.assertRegex(art, rf'(?m)^  "?{person.key}"?: ', "has no portrait")
         self.assertEqual([t.key for t in found.values() if t.web], ["research"])
-        self.assertFalse(found["health"].cloud)
+        others = {k: t.outside for k, t in found.items() if t.outside != "notes"}
+        self.assertEqual(others, {"health": "answer", "front-office": "documents"})
+        for team in found.values():
+            self.assertLessEqual(set(team.asks), set(found))
+            self.assertTrue(team.goal)
 
     def test_a_team_file_says_what_is_missing(self):
         for line in ("name", "job", "tells", "keeps"):
@@ -124,15 +165,15 @@ class Teams(Case):
         with self.assertRaises(teams.BadFile):
             teams.parse(TEAM.replace("job:", "web: yes\njob:"), "garden")
         with self.assertRaises(teams.BadFile):
-            self.put("research", "private", "note.txt", "secret")
+            self.put("research", "note.txt", "secret")
 
-    def test_your_own_team_joins_and_leaves_and_its_papers_stay(self):
+    def test_your_own_team_joins_and_leaves_and_its_documents_stay(self):
         self.company.join_team(TEAM, "garden")
-        self.put("garden", "private", "beds.txt", "Two beds.")
+        self.put("garden", "beds.txt", "Two beds.")
         self.assertTrue(self.company.is_yours("garden"))
         self.company.leave("garden")
         self.assertNotIn("garden", self.company.teams())
-        self.assertTrue((self.home / "papers" / "garden" / "private" / "beds.txt").exists())
+        self.assertTrue((self.home / "documents" / "garden" / "beds.txt").exists())
         with self.assertRaises(teams.BadFile):
             self.company.leave("money")
         for name in ("front-office", "Research", "../research"):
@@ -143,15 +184,20 @@ class Teams(Case):
         (self.home / "teams" / "oops.md").write_text("oops")
         self.assertIn("money", self.company.teams())
 
-    def test_a_paper_changes_sides_only_when_the_team_allows_it(self):
-        self.put("work", "private", "resume.txt", "Nine years of pottery")
-        self.company.move("work", "private", "resume.txt")
-        self.assertEqual(self.company.names("work", "open"), ["resume.txt"])
-        self.put("health", "private", "test.txt", "Fine")
-        with self.assertRaises(teams.BadFile):
-            self.company.move("health", "private", "test.txt")
-        self.company.take_out("work", "open", "resume.txt")
+    def test_the_folders_of_version_0_1_become_one(self):
+        for side in ("private", "open"):
+            path = self.home / "papers" / "work" / side / "resume.txt"
+            path.parent.mkdir(parents=True)
+            path.write_text(side)
+        again = Company(self.home, ask=self.answer, found=lambda: self.engines)
+        self.assertEqual(again.names("work"), ["private-resume.txt", "resume.txt"])
+        again.take_out("work", "resume.txt")
         self.assertTrue(list((self.home / "taken-out").iterdir()))
+
+    def test_an_old_team_file_that_kept_away_from_the_cloud_still_does(self):
+        self.assertEqual(teams.parse(TEAM.replace("job:", "cloud: no\njob:"), "garden").outside, "answer")
+        with self.assertRaisesRegex(teams.BadFile, "outside"):
+            teams.parse(TEAM.replace("job:", "outside: everything\njob:"), "garden")
 
     def test_the_example_in_the_readme_works(self):
         text = (ROOT / "README.md").read_text(encoding="utf-8")
@@ -195,7 +241,9 @@ class Sums(unittest.TestCase):
     def test_leaving_totals_out_does_not_break_the_sum(self):
         table = {"money in": 1000, "home": 500, "health": 90, "fun": 60, "left over": 350}
         short = sums.shorten(table, {"home"})
-        self.assertEqual(short, {"money in": 1000, "home": 500, "everything else": 150, "left over": 350})
+        self.assertEqual(
+            short, {"money in": 1000, "home": 500, "everything else (health, fun)": 150, "left over": 350}
+        )
 
     def test_what_is_left_over_is_worked_out_by_code(self):
         lines = sums.bank_lines(
@@ -365,21 +413,35 @@ class Server(Case):
         reply = self.call("POST", "/api/drop", body, X_Lifeco=self.token, X_Name=name, **where)
         return reply[0], json.loads(reply[1])
 
-    def test_a_paper_goes_where_it_was_dropped(self):
-        kept = self.drop("bank.csv", BANK.encode(), X_Team="money", X_Side="private")
-        self.assertEqual(kept, (200, {"kept": "bank.csv", "team": "money", "side": "private"}))
-        self.assertEqual(self.drop("bank.csv", b"x,y,z", X_Side="private")[0], 400)
-        self.assertEqual(self.drop("bank.csv", b"x,y,z", X_Team="../you", X_Side="private")[0], 400)
+    def test_a_document_goes_to_the_team_it_was_dropped_on(self):
+        kept = self.drop("bank.csv", BANK.encode(), X_Team="money")
+        self.assertEqual(kept, (200, {"kept": "bank.csv", "team": "money"}))
+        self.assertEqual(self.drop("bank.csv", b"x,y,z")[0], 400)
+        self.assertEqual(self.drop("bank.csv", b"x,y,z", X_Team="../you")[0], 400)
         self.assertEqual(self.drop("garden.md", TEAM.encode())[1]["joined"]["name"], "Garden")
         state = json.loads(self.call("GET", "/api/state", X_Lifeco=self.token)[1])
         money = next(t for t in state["teams"] if t["key"] == "money")
-        self.assertEqual(money["papers"], {"private": ["bank.csv"], "open": []})
+        self.assertEqual(money["documents"], ["bank.csv"])
 
-    def test_private_papers_cannot_be_given_to_an_ai_outside(self):
-        body = json.dumps({"side": "private", "engine": "claude", "model": "sonnet"})
+    def test_documents_cannot_be_given_to_an_ai_outside(self):
+        body = json.dumps({"side": "home", "engine": "claude", "model": "sonnet"})
         status, reply = self.call("POST", "/api/settings", body, X_Lifeco=self.token)
         self.assertEqual(status, 400)
         self.assertIn("this computer", json.loads(reply)["error"])
+
+    def test_other_programs_can_show_their_work_on_a_team(self):
+        self.company.write(self.home / "board" / "money.json", '{"tasks": [{"what": "Sort the mail"}, 3]}')
+        self.company.write(self.home / "board" / "nobody.json", '{"tasks": [{"what": "Hide"}]}')
+        self.company.write(self.home / "board" / "home.json", "oops")
+        board = server.state(self.company)["board"]
+        self.assertEqual(board, {"money": {"tasks": [{"what": "Sort the mail"}]}, "home": {}})
+
+    def test_the_page_gets_the_names_and_the_record_keeps_the_stand_ins(self):
+        self.hide = [("Odalys", "person")]
+        self.hold("Should I buy a boat with Odalys?")
+        self.assertIn("Odalys", json.dumps(server.state(self.company)["cases"]))
+        self.assertEqual(self.company.book().rows, {"Odalys": "[person 1]"})
+        self.assertNotIn("Odalys", json.dumps(self.company.left()))
 
     def test_bad_requests_get_a_plain_answer(self):
         status, body = self.call("POST", "/api/decide", '{"id": "../x"}', X_Lifeco=self.token)

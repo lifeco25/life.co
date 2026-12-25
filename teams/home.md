@@ -3,6 +3,8 @@ name: Home
 job: The house, the car, trips, and the people you live with.
 tells: dates that work, what has to be done, and what everyone at home needs
 keeps: names, addresses, school and travel details of the family
+goal: A calendar the whole house can live with.
+wants: your calendar
 color: taupe
 ---
 Plan for the time the owner really has, not the time they hope to have.

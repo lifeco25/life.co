@@ -160,13 +160,14 @@ def totals(lines, sorted_by):
 def shorten(table, wanted):
     """Only the wanted totals. The rest becomes one number, so that the parts still add up."""
     always = [c for c in table if c == "money in" or c not in CATEGORIES]
-    rest = sum(v for c, v in table.items() if c not in wanted and c not in always)
+    others = [c for c in table if c not in wanted and c not in always]
+    rest = {f"everything else ({', '.join(others)})": sum(table[c] for c in others)} if others else {}
     short = {c: v for c, v in table.items() if c in wanted and c not in always}
     head = {"money in": table["money in"]} if "money in" in table else {}
     return {
         **head,
         **short,
-        **({"everything else": rest} if rest else {}),
+        **rest,
         **{c: table[c] for c in always if c != "money in"},
     }
 

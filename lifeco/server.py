@@ -8,7 +8,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
-from . import engine, files, meeting, rooms, teams
+from . import engine, files, meeting, teams
 from .teams import BadFile
 
 PAGE = Path(__file__).parent / "page"
@@ -60,11 +60,12 @@ def serve(home, port=4224):
                 return self.reply(state(company))
             if path.startswith("/api/case/"):
                 try:
-                    return self.reply(company.case(unquote(path[10:])))
+                    return self.reply(company.back(company.case(unquote(path[10:]))))
                 except KeyError:
-                    return self.reply({"error": "There is no such meeting."}, 404)
+                    return self.reply({"error": "There is no such question."}, 404)
             if path == "/api/left":
-                return self.reply(company.left()[:200])
+                rows = [{"word": w, "standin": s} for w, s in company.book().rows.items()]
+                return self.reply({"sent": company.left()[:200], "book": rows})
             if path == "/api/example":
                 return self.reply((PAGE.parent / "example.json").read_bytes())
             name = "index.html" if path == "/" else path.lstrip("/")
@@ -87,13 +88,12 @@ def serve(home, port=4224):
             try:
                 if self.path == "/api/drop":
                     name = files.safe_name(unquote(self.headers.get("X-Name") or ""))
-                    team, side = self.headers.get("X-Team") or "", self.headers.get("X-Side") or ""
-                    return self.reply(drop(company, team, side, name, data))
+                    return self.reply(drop(company, self.headers.get("X-Team") or "", name, data))
                 act = ACTIONS[self.path.removeprefix("/api/")]
                 self.reply(act(company, json.loads(data or b"{}")) or {"ok": True})
             except (BadFile, engine.EngineError) as problem:
                 self.reply({"error": str(problem)}, 400)
-            except (KeyError, ValueError, TypeError, AttributeError):
+            except (KeyError, IndexError, ValueError, TypeError, AttributeError):
                 self.reply({"error": "I did not understand that."}, 400)
 
     class Server(ThreadingHTTPServer):
@@ -107,53 +107,82 @@ def serve(home, port=4224):
     raise SystemExit("life.co could not find a free port between 4224 and 4243.")
 
 
-def asked(case):
-    return list(dict.fromkeys(a["team"] for a in case.get("asked") or []))
+SHOWN = (
+    "id",
+    "title",
+    "question",
+    "state",
+    "verdict",
+    "created",
+    "doing",
+    "asked",
+    "questions",
+    "ticked",
+    "talk",
+)
 
 
 def state(company):
-    cases = company.all()
-    short = ("id", "title", "question", "state", "verdict", "created", "private")
-    here = company.teams()
-    rows = []
-    for key, team in here.items():
-        papers = {side: company.names(key, side) for side in rooms.SIDES}
-        rows.append({**team.card, "papers": papers, "yours": company.is_yours(key)})
+    """Everything the page shows, except the full text of a meeting."""
+    here, cases = company.teams(), company.all()[:40]
+    rows = [
+        {**team.card, "documents": company.names(key), "yours": company.is_yours(key)}
+        for key, team in here.items()
+    ]
     ready = company.found()
-    ai = {"private": company.reader(), "open": None}
-    if ready:
-        ai["open"] = company.engine(private=False)
     return {
         "engines": ready,
-        "ai": ai,
+        "ai": {"home": company.reader(), "outside": company.engine(private=False) if ready else None},
         "setup": engine.setup(ready),  # what is missing, what to do, and what works until then
         "teams": rows,
-        "cases": [{**{k: c.get(k, "") for k in short}, "teams": asked(c)} for c in cases[:50]],
+        "cases": company.back([short(c, n < 12) for n, c in enumerate(cases)]),
+        "board": board(company, here),
         "twin": company.score(),
         "left": len(company.left()),
     }
 
 
-def drop(company, team, side, name, data):
-    """A paper goes to the side of the room it was dropped on. A team file becomes a team."""
+def short(case, talk=True):
+    page, row = case["page"] or {}, {k: case[k] for k in SHOWN}
+    row["talk"] = row["talk"] if talk else []
+    work = [{k: w.get(k) for k in ("team", "who", "what", "file", "at")} for w in case["work"]]
+    return {**row, "headline": page.get("headline", ""), "steps": page.get("next_steps", []), "work": work}
+
+
+def board(company, here):
+    """Other programs on this computer can show their work on a team's page. They write board/<team>.json:
+    {"tasks": [{"who", "what", "state", "waits", "at"}], "talk": [{"from", "who", "to", "text", "at"}]}"""
+    found = {}
+    for path in sorted((company.home / "board").glob("*.json")):
+        rows = company.read_json(path, {})
+        if path.stem in here and isinstance(rows, dict):
+            lists = {k: rows.get(k) for k in ("tasks", "talk")}
+            found[path.stem] = {
+                k: [r for r in v if isinstance(r, dict)][:60] for k, v in lists.items() if isinstance(v, list)
+            }
+    return found
+
+
+def drop(company, team, name, data):
+    """A document goes to the team it was dropped on. A team file becomes a team."""
     if name.lower().endswith(".md"):
         text = data.decode("utf-8", "replace")
         if teams.looks_like_team(text):
             return {"joined": company.join_team(text, Path(name).stem).card}
     if not team:
-        raise BadFile("Drop a paper on a team, so that it is clear who may read it.")
+        raise BadFile("Drop a document on a team, so that it is clear who may read it.")
     files.read(name, data)  # complain now, while the person still has the file at hand
-    company.keep(team, side, name, data)
-    return {"kept": name, "team": team, "side": side}
+    company.keep(team, name, data)
+    return {"kept": name, "team": team}
 
 
 def settings(company, body):
     side, pick, model = body["side"], body["engine"], body.get("model") or ""
     ready = {e["id"]: e for e in company.found()}
-    if side not in rooms.SIDES or pick not in ready:
+    if side not in ("home", "outside") or pick not in ready:
         raise BadFile("That AI is not ready on this computer.")
-    if side == "private" and not ready[pick]["local"]:
-        raise BadFile("Private papers are only for an AI on this computer.")
+    if side == "home" and not ready[pick]["local"]:
+        raise BadFile("Documents are only read by an AI on this computer.")
     if model and model not in ready[pick]["models"]:
         raise BadFile("That model is not available.")
     company.settings = {**company.settings, side: {"engine": pick, "model": model}}
@@ -161,26 +190,26 @@ def settings(company, body):
 
 
 def read(company, body):
-    path = company.paper(body["team"], body["side"], body["name"])
+    path = company.document(body["team"], body["name"])
     return {"text": files.read(path.name, path.read_bytes())}
 
 
 def write(company, body):
     name = files.safe_name(body["name"])
     if not name.endswith(".md"):
-        raise BadFile("Only notes can be written here. Change other papers in their own program.")
-    company.keep(body["team"], body["side"], name, (body["text"].strip() + "\n").encode())
+        raise BadFile("Only notes can be written here. Change other documents in their own program.")
+    company.keep(body["team"], name, (body["text"].strip() + "\n").encode())
 
 
 ACTIONS = {
-    "ask": lambda c, b: {"id": c.open(b["question"], bool(b.get("private")), b.get("team") or "")},
-    "door": lambda c, b: c.door(b["id"], b["slips"]),
+    "ask": lambda c, b: {"id": c.open(b["question"], bool(b.get("home")))},
+    "answer": lambda c, b: c.answer_team(b["id"], int(b["question"]), b["text"]),
+    "tick": lambda c, b: c.tick(b["id"], b["step"]),
     "decide": lambda c, b: c.decide(b["id"], b["choice"], b.get("note", "")),
     "retry": lambda c, b: c.retry(b["id"]),
     "read": read,
     "write": write,
-    "move": lambda c, b: c.move(b["team"], b["side"], b["name"]),
-    "take-out": lambda c, b: c.take_out(b["team"], b["side"], b["name"]),
+    "take-out": lambda c, b: c.take_out(b["team"], b["name"]),
     "draft-about": lambda c, b: {"text": c.draft_about()},
     "leave": lambda c, b: c.leave(b["team"]),
     "settings": settings,

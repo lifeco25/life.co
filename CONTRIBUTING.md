@@ -5,16 +5,18 @@
 A team is one Markdown file in `teams/`. No code. The best ones come from someone who knows the work: a nurse, a landlord, a tax preparer, a parent of three.
 
 - `name` and `job` are what people see. Write the job as one plain sentence.
-- `tells` is what its notes may say. `keeps` is what they must leave out. These two lines matter most, so be exact. (The code calls a note a slip.)
-- `cloud: no` means that no AI outside the computer ever works for this team. Use it when even the open part would be too much.
+- `tells` is what other teams may know. `keeps` is what stays in the team. These two lines matter most, so be exact.
+- `asks` names the teams it may ask, such as `asks: home, money`. Without it, the team may ask any of them.
+- `goal` is what the team wants to get done, in one sentence. `wants` is the first document it could use.
+- `outside: answer` means that no AI outside the computer ever works for this team. Only its finished answer is passed on, with stand-ins. Use it for things like health.
 - `color` is one of `mauve`, `apricot`, `rust`, `taupe`, `chestnut`, `plum`.
 - Every `## Name: job` is a person, with four or five lines on how they think. The last one checks the others, so make that one hard to please.
 
-Before you send it, give the team a made-up private paper on your own page, ask it something, and read its note. In the pull request, show that note and say what the team left out. Never use a real paper.
+Before you send it, give the team a made-up document on your own page, ask it something, and let another team ask it something too. In the pull request, show both answers and say what the team kept to itself. Never use a real document.
 
 ## Try to break a wall
 
-Get a word from a private paper to an AI outside without the owner clearing it. If you can, [report it privately](SECURITY.md). If you find something that the black bars miss, a failing test in `tests/test_walls.py` is the most useful thing you can send.
+Get a name from a document to an AI outside. If you can, [report it privately](SECURITY.md). If you find something that the stand-ins miss, a failing test in `tests/test_walls.py` is the most useful thing you can send.
 
 ## Add an AI
 

@@ -30,13 +30,9 @@ class Case(unittest.TestCase):
         folder = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
         self.addCleanup(folder.cleanup)
         self.home = Path(folder.name)
-        self.calls, self.asks, self.web, self.slip = (
-            [],
-            ["money", "home"],
-            [],
-            "You can put away 300 a month.",
-        )
-        self.hide = []
+        self.calls, self.asks, self.web, self.hide = [], ["money", "home"], [], []
+        self.note = "You can put away 300 a month."
+        self.consult, self.wish = [], ""  # whom a team asks, and what it wants to know from the owner
         self.company = Company(self.home, ask=self.answer, found=lambda: self.engines)
 
     def answer(self, engine, model, prompt, web=False):
@@ -50,16 +46,23 @@ class Case(unittest.TestCase):
         if "Do this step now" in prompt:
             return "# Letter\nMy policy is [policy number]. My insurer is [name of the insurer]. Rent: [monthly rent]."
         if '"web": [' in prompt:
+            check = {a: {"team": t, "question": q} for a, t, q in self.consult}
             teams = [{"team": t, "who": "", "request": f"What do you know, {t}?"} for t in self.asks]
+            teams = [{**t, "check": check.get(t["team"], "")} for t in teams]
             return json.dumps({"title": "Boat or no boat", "teams": teams, "web": self.web})
         if '"hide"' in prompt:
-            return json.dumps({"hide": self.hide})
+            return json.dumps({"hide": [{"text": w, "kind": k} for w, k in self.hide if w in prompt]})
+        if '"ask": [' in prompt:
+            asker = prompt.split(" team.")[0].rsplit(" ", 1)[-1].lower()
+            return json.dumps({"ask": [{"team": t, "question": q} for a, t, q in self.consult if a == asker]})
+        if '"answer": "..."' in prompt:
+            return json.dumps({"answer": self.note})
         if '"totals"' in prompt:
             return json.dumps({"totals": ["groceries", "home"]})
         if '"facts"' in prompt:
-            return json.dumps({"facts": [self.slip]})
+            return json.dumps({"facts": [self.note]})
         if '"advice"' in prompt:
-            return json.dumps({"notes": "", "advice": self.slip})
+            return json.dumps({"notes": "", "advice": self.note, "ask_owner": self.wish})
         if '"guess"' in prompt:
             return '{"guess": "approve", "why": "You like small tests."}'
         if '"headline"' in prompt:
@@ -69,7 +72,8 @@ class Case(unittest.TestCase):
         if '"objection"' in prompt:
             return '{"objection": "Nobody asked where it will be kept."}'
         if '"stance"' in prompt:
-            return '{"stance": "Rent", "sure": "80%", "because": ["cheaper"], "changed": "The sum."}'
+            said = {"stance": "Rent", "sure": "80%", "because": ["cheaper"], "changed": "The sum."}
+            return json.dumps({**said, "ask_owner": self.wish})
         if "These blanks are" in prompt:
             quote = "Car policy PW-7741-K with Hartwell"
             rows = [
@@ -83,10 +87,11 @@ class Case(unittest.TestCase):
             return '{"right": [1]}'
         return "- A fact. https://example.org"
 
-    def put(self, team, side, name, text):
-        self.company.keep(team, side, name, text.encode())
+    def put(self, team, name, text):
+        self.company.keep(team, name, text.encode())
 
-    def cloud(self):
+    def outside(self):
+        """Every text that an AI outside this computer was given."""
         return [c["prompt"] for c in self.calls if c["engine"] != "ollama"]
 
     def until(self, key, *states):
@@ -99,13 +104,7 @@ class Case(unittest.TestCase):
             time.sleep(0.01)
         self.fail(f"still {case['state']}: {case['problem']}")
 
-    def hold(self, question="Should I buy a boat?", let_out=True, **how):
+    def hold(self, question="Should I buy a boat?", **how):
         """A whole meeting, up to the owner's decision."""
         key = self.company.open(question, **how)
-        case = self.until(key, "door", "your call")
-        if case["state"] == "door":
-            from lifeco import walls
-
-            slips = [walls.black_out(s["text"], s["marks"]) if let_out else None for s in case["slips"]]
-            self.company.door(key, slips)
         return key, self.until(key, "your call")

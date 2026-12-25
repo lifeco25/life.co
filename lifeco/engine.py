@@ -1,7 +1,7 @@
 """Use the AI the person already has. Text goes in, text comes out.
 
 No engine may touch files or run commands. Only a call with web=True can reach the internet.
-`is_local` decides which engine may read private papers. walls.py holds every call to that answer.
+`is_local` decides which engine may read documents. walls.py holds every call to that answer.
 """
 
 import json
@@ -144,11 +144,11 @@ def setup(ready, system=sys.platform):
     steps = []
     if not here:
         until = (
-            f"Until then, {away[0]} answers from your question and your open papers. Private papers wait."
+            f"Until then, {away[0]} answers from your question alone, and your documents stay closed."
             if away
-            else 'Until then, "Watch an example" plays a recorded meeting, and you can drop papers on the teams.'
+            else 'Until then, "Watch an example" plays a recorded meeting, and you can give documents to the teams.'
         )
-        need = "Private papers need an AI on this computer."
+        need = "Your documents need an AI on this computer."
         steps.append({"for": "private", "next": f"{need} {ollama_step(system)}", "until": until})
     if not away:
         until = (
