@@ -34,7 +34,15 @@ To be any good, they would have to read your bank statements and your doctor's n
 
 **1. Get a model for your own computer.** Install [Ollama](https://ollama.com/download) and run `ollama pull qwen3.5`. It needs about 7 GB of memory.
 
-**2. Start life.co.** It needs [Python](https://www.python.org/downloads/) 3.10 or newer and no other packages.
+**2. Start life.co.** With [uv](https://docs.astral.sh/uv/), one line downloads and starts it. uv brings its own Python if you have none.
+
+```sh
+uvx --from git+https://github.com/lifeco25/life.co lifeco
+```
+
+With pipx, run `pipx run --spec git+https://github.com/lifeco25/life.co lifeco`. Started this way, life.co keeps your papers in a folder called `lifeco` in your home folder, and the first start says where it is. If something is missing, such as Ollama, the terminal says what to do next.
+
+You can also get the whole folder. It needs [Python](https://www.python.org/downloads/) 3.10 or newer and no other packages.
 
 ```sh
 git clone https://github.com/lifeco25/life.co
@@ -134,7 +142,7 @@ company/
   left.jsonl                every text that was sent
 ```
 
-There is no account and no server, and nothing is tracked. Git ignores this folder, so `git pull` updates the program and leaves your papers alone. To keep the folder somewhere else, such as an encrypted drive, start with `LIFECO_COMPANY=/path/to/folder python3 start.py`.
+There is no account and no server, and nothing is tracked. Git ignores this folder, so `git pull` updates the program and leaves your papers alone. If you started life.co with `uvx` or `pipx`, the folder is `lifeco` in your home folder. To keep the folder somewhere else, such as an encrypted drive, start with `LIFECO_COMPANY=/path/to/folder python3 start.py`.
 
 ## Which AI it uses
 
