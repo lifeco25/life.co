@@ -11,7 +11,7 @@ from unittest import mock
 
 from fake import BANK, CLOUD, LOCAL, ROOT, Case
 
-from lifeco import engine, files, sums, teams
+from lifeco import engine, files, server, sums, teams
 from lifeco.meeting import Company, words
 from lifeco.rooms import tidy
 from lifeco.server import serve
@@ -267,6 +267,52 @@ class Engine(unittest.TestCase):
         self.assertIn("usage limit", engine.explain("claude", "Error 429"))
         self.assertIn("not signed in", engine.explain("codex", "please log in"))
 
+    def ollama(self, models, installed=False):
+        """Pretend Ollama answers with these models, or not at all for None."""
+        for patch in (
+            mock.patch.object(engine, "ollama_models", return_value=models),
+            mock.patch.object(engine.shutil, "which", return_value="/bin/ollama" if installed else None),
+            mock.patch.object(engine, "OLLAMA_APPS", ()),
+        ):
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def test_the_next_step_fits_this_computer(self):
+        self.ollama(None)
+        self.assertIn("ollama.com/install.sh", engine.ollama_step("linux"))
+        self.assertIn("in PowerShell", engine.ollama_step("win32"))
+        self.assertIn("in Terminal", engine.ollama_step("darwin"))
+        self.assertIn("install.ps1", engine.cloud_step("win32"))
+        self.assertIn("install.sh", engine.cloud_step("darwin"))
+        self.ollama(None, installed=True)
+        self.assertIn("`ollama serve`", engine.ollama_step("linux"))
+        self.assertIn("Open the Ollama app", engine.ollama_step("darwin"))
+        self.ollama([])
+        self.assertIn("has no model yet. Run `ollama pull qwen3.5`", engine.ollama_step("win32"))
+
+    def test_each_missing_ai_says_what_works_until_then(self):
+        self.ollama(None)
+        alone = engine.setup([])
+        self.assertEqual([s["for"] for s in alone], ["private", "open"])
+        self.assertIn("Watch the example", alone[0]["until"])
+        self.assertIn("Install Ollama", alone[0]["next"])
+        cloud_only = engine.setup([CLOUD])
+        self.assertEqual([s["for"] for s in cloud_only], ["private"])
+        self.assertIn("Claude Code answers", cloud_only[0]["until"])
+        local_only = engine.setup([LOCAL])
+        self.assertEqual([s["for"] for s in local_only], ["open"])
+        self.assertIn("Research cannot use the web", local_only[0]["until"])
+        self.assertEqual(engine.setup([CLOUD, LOCAL]), [])
+
+    def test_when_ollama_stops_the_problem_says_how_to_start_it(self):
+        self.ollama(None, installed=True)
+        with mock.patch.object(engine, "urlopen", side_effect=engine.URLError("refused")):
+            with self.assertRaisesRegex(engine.EngineError, "installed but not running"):
+                engine.ask_ollama("small", "Hello", 5)
+        self.ollama([])
+        with self.assertRaisesRegex(engine.EngineError, "ollama pull"):
+            engine.ask_ollama("", "Hello", 5)
+
 
 class Server(Case):
     def setUp(self):
@@ -294,6 +340,13 @@ class Server(Case):
         self.assertEqual(self.call("POST", "/api/ask", "{}", X_Lifeco="guess")[0], 403)
         self.assertEqual(self.call("GET", "/", Host="evil.example")[0], 403)
         self.assertEqual(self.call("GET", "/api/state", X_Lifeco=self.token)[0], 200)
+
+    def test_the_page_is_told_what_is_missing(self):
+        self.company.found = lambda: [CLOUD]
+        with mock.patch.object(engine, "ollama_models", return_value=[]):
+            state = server.state(self.company)
+        self.assertEqual([s["for"] for s in state["setup"]], ["private"])
+        self.assertIn("ollama pull", state["setup"][0]["next"])
 
     def test_files_outside_the_page_are_not_served(self):
         for path in ("/../meeting.py", "/%2e%2e/meeting.py", "/..%2f..%2fcompany/left.jsonl", "/x.js"):

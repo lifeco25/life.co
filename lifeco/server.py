@@ -126,6 +126,7 @@ def state(company):
     return {
         "engines": ready,
         "ai": ai,
+        "setup": engine.setup(ready),  # what is missing, what to do, and what works until then
         "teams": rows,
         "cases": [{**{k: c.get(k, "") for k in short}, "teams": asked(c)} for c in cases[:50]],
         "twin": company.score(),

@@ -8,7 +8,9 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
+from pathlib import Path
 from urllib.error import URLError
 from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
@@ -22,6 +24,28 @@ LABELS = {
 }
 MODELS = {"claude": ["sonnet", "opus", "haiku"], "codex": []}
 WEB = ("claude",)  # Codex joins once its web search is proven to work without file access
+# What a person needs to get going, for each operating system. Any other system gets the Linux words.
+PULL = "ollama pull qwen3.5"
+SHELLS = {"win32": "PowerShell", "darwin": "Terminal", "linux": "a terminal"}
+GET_OLLAMA = {
+    "win32": "Install Ollama from https://ollama.com/download.",
+    "darwin": "Install Ollama from https://ollama.com/download and open it.",
+    "linux": "Install Ollama with `curl -fsSL https://ollama.com/install.sh | sh`.",
+}
+START_OLLAMA = {
+    "win32": "Open the Ollama app.",
+    "darwin": "Open the Ollama app.",
+    "linux": "Run `ollama serve` in a terminal and leave it open.",
+}
+GET_CLAUDE = {
+    "win32": "irm https://claude.ai/install.ps1 | iex",
+    "darwin": "curl -fsSL https://claude.ai/install.sh | bash",
+    "linux": "curl -fsSL https://claude.ai/install.sh | bash",
+}
+OLLAMA_APPS = (
+    Path("/Applications/Ollama.app/Contents/MacOS/Ollama"),
+    Path(os.environ.get("LOCALAPPDATA", "/-")) / "Programs" / "Ollama" / "ollama.exe",
+)
 # Codex reads files through its shell, so the shell is switched off rather than sandboxed.
 CODEX_OFF = (
     "shell_tool unified_exec apps plugins hooks memories multi_agent view_image image_generation "
@@ -53,8 +77,8 @@ def command(engine, model, web):
 
 
 def ollama_models():
-    """What Ollama has here. Its cloud models look alike in the list but run on its servers, so they
-    are left out."""
+    """What Ollama has here, or None when it does not answer. Its cloud models look alike in the list
+    but run on its servers, so they are left out."""
     try:
         with urlopen(f"{OLLAMA}/api/tags", timeout=1.5) as reply:
             models = json.load(reply)["models"]
@@ -67,7 +91,7 @@ def ollama_models():
             and not m.get("remote_model")
         ]
     except (URLError, OSError, KeyError, ValueError, TypeError, AttributeError):
-        return []
+        return None
 
 
 def is_local(engine, model=""):
@@ -83,6 +107,53 @@ def found():
     if models := ollama_models():
         rows.append({"id": "ollama", "label": LABELS["ollama"], "models": models, "web": False})
     return [{**row, "local": is_local(row["id"])} for row in rows]
+
+
+def ollama_step(system=sys.platform):
+    """The next step toward an AI on this computer, in words for this operating system."""
+    system = system if system in SHELLS else "linux"
+    if not is_local("ollama"):
+        return f"OLLAMA_HOST sends text to {OLLAMA}, another computer. Start life.co without it."
+    models = ollama_models()
+    if models is None and (shutil.which("ollama") or any(p.is_file() for p in OLLAMA_APPS)):
+        return f"Ollama is installed but not running. {START_OLLAMA[system]} Then reload this page."
+    pull = f"`{PULL}` in {SHELLS[system]}"
+    if models is None:
+        return f"{GET_OLLAMA[system]} Then run {pull}, and reload this page."
+    return f"Ollama is running but has no model yet. Run {pull}, then reload this page."
+
+
+def cloud_step(system=sys.platform):
+    """The next step toward a smarter AI outside this computer."""
+    system = system if system in SHELLS else "linux"
+    return (
+        f"For better answers, add Claude Code. Run `{GET_CLAUDE[system]}` in {SHELLS[system]}, and run "
+        "`claude` once to sign in. Then close life.co and start it again. Codex works too, if you have ChatGPT."
+    )
+
+
+def setup(ready, system=sys.platform):
+    """What is missing on this computer, the next step for each, and what works until then."""
+    here = [e["label"] for e in ready if e["local"]]
+    away = [e["label"] for e in ready if not e["local"]]
+    steps = []
+    if not here:
+        until = (
+            f"Until then, {away[0]} answers from your question and your open papers. Private papers wait."
+            if away
+            else 'Until then, "Watch the example" plays a recorded meeting, and you can drop papers on the teams.'
+        )
+        need = "Private papers need an AI on this computer."
+        steps.append({"for": "private", "next": f"{need} {ollama_step(system)}", "until": until})
+    if not away:
+        until = (
+            "Until then, Ollama does all the thinking on this computer. The answers are weaker, and Research "
+            "cannot use the web."
+            if here
+            else "This one can wait. Ollama alone runs a whole meeting."
+        )
+        steps.append({"for": "open", "next": cloud_step(system), "until": until})
+    return steps
 
 
 def explain(engine, text):
@@ -123,9 +194,9 @@ def ask(engine, model, prompt, web=False, timeout=420):
 
 
 def ask_ollama(model, prompt, timeout):
-    model = model or next(iter(ollama_models()), "")
+    model = model or next(iter(ollama_models() or []), "")
     if not model:
-        raise EngineError("Ollama has no model yet. Run `ollama pull qwen3.5` first.")
+        raise EngineError(ollama_step())
     body = {"model": model, "prompt": prompt, "stream": False, "think": False}
     body["options"] = {"num_ctx": 16384, "temperature": 0}  # it reads and copies, it does not dream
     request = Request(
@@ -135,6 +206,8 @@ def ask_ollama(model, prompt, timeout):
         with urlopen(request, timeout=timeout) as reply:
             text = json.load(reply).get("response", "").strip()
     except (URLError, OSError, ValueError) as problem:
+        if ollama_models() is None:
+            raise EngineError(ollama_step()) from None
         raise EngineError(f"Ollama stopped: {str(problem)[:160]}") from None
     if not text:
         raise EngineError(f"{model} gave an empty answer. Try another model.")

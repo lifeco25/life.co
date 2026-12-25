@@ -5,6 +5,7 @@ import sys
 import webbrowser
 from pathlib import Path
 
+from . import engine
 from .server import serve
 
 
@@ -15,7 +16,9 @@ def main(home=None):
     server = serve(home)
     address = f"http://127.0.0.1:{server.server_address[1]}"
     print(f"\n  life.co is open at {address}", flush=True)
-    print(f"  {'life.co made a folder for your papers:' if new else 'Your papers are in'} {home}")
+    print(f"  {'life.co made a folder for your papers:' if new else 'Your papers are in'} {home}\n")
+    for step in engine.setup(engine.found()):
+        print(f"  {step['next']}\n  {step['until']}\n")
     print("  Close this window or press Ctrl+C to stop.\n", flush=True)
     if "--no-browser" not in sys.argv:
         webbrowser.open(address)

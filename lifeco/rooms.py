@@ -181,11 +181,9 @@ class Rooms:
         chosen = self.settings.get("private" if private else "open") or {}
         pick = chosen.get("engine") if chosen.get("engine") in ready else next(iter(ready), None)
         if not pick and private:
-            raise engine.EngineError(
-                "Private papers need an AI on this computer. Install Ollama and get a model, then retry."
-            )
+            raise engine.EngineError(f"Private papers need an AI on this computer. {engine.ollama_step()}")
         if not pick:
-            raise engine.EngineError("No AI was found. Install Claude Code, Codex or Ollama first.")
+            raise engine.EngineError(f"No AI was found. {engine.ollama_step()}")
         model = chosen.get("model") if chosen.get("model") in ready[pick]["models"] else ""
         return {**ready[pick], "model": model or next(iter(ready[pick]["models"]), "")}
 
