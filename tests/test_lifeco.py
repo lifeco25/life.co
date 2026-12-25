@@ -294,7 +294,7 @@ class Engine(unittest.TestCase):
         self.ollama(None)
         alone = engine.setup([])
         self.assertEqual([s["for"] for s in alone], ["private", "open"])
-        self.assertIn("Watch the example", alone[0]["until"])
+        self.assertIn("Watch an example", alone[0]["until"])
         self.assertIn("Install Ollama", alone[0]["next"])
         cloud_only = engine.setup([CLOUD])
         self.assertEqual([s["for"] for s in cloud_only], ["private"])

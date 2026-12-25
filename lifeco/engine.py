@@ -141,7 +141,7 @@ def setup(ready, system=sys.platform):
         until = (
             f"Until then, {away[0]} answers from your question and your open papers. Private papers wait."
             if away
-            else 'Until then, "Watch the example" plays a recorded meeting, and you can drop papers on the teams.'
+            else 'Until then, "Watch an example" plays a recorded meeting, and you can drop papers on the teams.'
         )
         need = "Private papers need an AI on this computer."
         steps.append({"for": "private", "next": f"{need} {ollama_step(system)}", "until": until})
