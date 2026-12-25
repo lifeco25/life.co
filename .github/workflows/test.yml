@@ -22,3 +22,4 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: python -m unittest discover tests
       - run: python tests/check_install.py
+        timeout-minutes: 1 # the check prints its time; a system that needs longer fails here
