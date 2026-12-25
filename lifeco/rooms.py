@@ -20,7 +20,9 @@ from .walls import Note, join, say
 OFFICE = "front-office"
 SORTING = "sorting.csv"  # how a team's bank lines were sorted, for the owner to correct
 SIDES = ("private", "open")
-BUILT_IN = Path(__file__).resolve().parent.parent / "teams"
+# An installed copy carries the teams inside the package. A downloaded folder has them next to it.
+BUILT_IN = Path(__file__).resolve().parent / "built-in-teams"
+BUILT_IN = BUILT_IN if BUILT_IN.is_dir() else BUILT_IN.parent.parent / "teams"
 
 
 class Rooms:

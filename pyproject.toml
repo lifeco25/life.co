@@ -1,0 +1,20 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "lifeco"
+version = "0.1.0"
+description = "Private AI teams for your own life. A local model reads your papers, and a smarter one sees only the slips you let through."
+license = "MIT"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+lifeco = "lifeco.__main__:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["lifeco"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"teams" = "lifeco/built-in-teams"
