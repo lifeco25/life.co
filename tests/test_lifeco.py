@@ -296,6 +296,8 @@ class Engine(unittest.TestCase):
         said += [engine.ollama_step(s) for s in ("win32", "darwin", "linux")]
         for text in said:  # the terminal shows these too, and it has no "this page"
             self.assertIn("reload the life.co page in your browser", text)
+        with mock.patch.object(engine, "OLLAMA", "http://192.168.1.20:11434"):
+            self.assertIn("Remove the OLLAMA_HOST setting", engine.ollama_step("linux"))
 
     def test_each_missing_ai_says_what_works_until_then(self):
         self.ollama(None)

@@ -34,20 +34,9 @@ GET_OLLAMA = {
     "darwin": "Install Ollama from https://ollama.com/download and open it.",
     "linux": "Install Ollama with `curl -fsSL https://ollama.com/install.sh | sh`.",
 }
-START_OLLAMA = {
-    "win32": "Open the Ollama app.",
-    "darwin": "Open the Ollama app.",
-    "linux": "Run `ollama serve` in a terminal and leave it open.",
-}
-GET_CLAUDE = {
-    "win32": "irm https://claude.ai/install.ps1 | iex",
-    "darwin": "curl -fsSL https://claude.ai/install.sh | bash",
-    "linux": "curl -fsSL https://claude.ai/install.sh | bash",
-}
-OLLAMA_APPS = (
-    Path("/Applications/Ollama.app/Contents/MacOS/Ollama"),
-    Path(os.environ.get("LOCALAPPDATA", "/-")) / "Programs" / "Ollama" / "ollama.exe",
-)
+OLLAMA_APPS = [Path("/Applications/Ollama.app/Contents/MacOS/Ollama")]
+if os.environ.get("LOCALAPPDATA"):
+    OLLAMA_APPS.append(Path(os.environ["LOCALAPPDATA"], "Programs", "Ollama", "ollama.exe"))
 # Codex reads files through its shell, so the shell is switched off rather than sandboxed.
 CODEX_OFF = (
     "shell_tool unified_exec apps plugins hooks memories multi_agent view_image image_generation "
@@ -115,10 +104,18 @@ def ollama_step(system=sys.platform):
     """The next step toward an AI on this computer, in words for this operating system."""
     system = system if system in SHELLS else "linux"
     if not is_local("ollama"):
-        return f"OLLAMA_HOST sends text to {OLLAMA}, another computer. Start life.co without it."
+        return (
+            f"OLLAMA_HOST sends text to {OLLAMA}, another computer. "
+            "Remove the OLLAMA_HOST setting and start life.co again."
+        )
     models = ollama_models()
     if models is None and (shutil.which("ollama") or any(p.is_file() for p in OLLAMA_APPS)):
-        return f"Ollama is installed but not running. {START_OLLAMA[system]} Then {RELOAD}."
+        start = (
+            "Run `ollama serve` in a terminal and leave it open."
+            if system == "linux"
+            else "Open the Ollama app."
+        )
+        return f"Ollama is installed but not running. {start} Then {RELOAD}."
     if models is None:  # a window that was open before the install does not know the new program yet
         return f"{GET_OLLAMA[system]} Then open a new {SHELLS[system]}, run `{PULL}`, and {RELOAD}."
     return f"Ollama is running but has no model yet. Run `{PULL}` in a {SHELLS[system]}, then {RELOAD}."
@@ -128,8 +125,13 @@ def cloud_step(system=sys.platform):
     """The next step toward a smarter AI outside this computer."""
     system = system if system in SHELLS else "linux"
     window = SHELLS[system]
+    get = (
+        "irm https://claude.ai/install.ps1 | iex"
+        if system == "win32"
+        else "curl -fsSL https://claude.ai/install.sh | bash"
+    )
     return (
-        f"For better answers, add Claude Code. Run `{GET_CLAUDE[system]}` in a {window}. When it is done, close "
+        f"For better answers, add Claude Code. Run `{get}` in a {window}. When it is done, close "
         f"life.co and open a new {window}. Run `claude` there to sign in, then start life.co again from that "
         "window. Codex works too, if you have ChatGPT."
     )
