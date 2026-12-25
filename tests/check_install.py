@@ -49,7 +49,7 @@ def visit(line, home, cwd):
             if not out:
                 raise SystemExit(f"{line} stopped before it was ready:\n{said}")
             said += out
-        address = re.search(r"http://127\.0\.0\.1:\d+", said)[0]
+        address = re.search(r"open at (http://127\.0\.0\.1:\d+)", said)[1]
         page = fetch(address, "/").decode()
         token = re.search(r'name="lifeco" content="([^"]+)"', page)[1]
         state = json.loads(fetch(address, "/api/state", token))
