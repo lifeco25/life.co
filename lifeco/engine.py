@@ -26,7 +26,9 @@ MODELS = {"claude": ["sonnet", "opus", "haiku"], "codex": []}
 WEB = ("claude",)  # Codex joins once its web search is proven to work without file access
 # What a person needs to get going, for each operating system. Any other system gets the Linux words.
 PULL = "ollama pull qwen3.5"
-SHELLS = {"win32": "PowerShell", "darwin": "Terminal", "linux": "a terminal"}
+SHELLS = {"win32": "PowerShell window", "darwin": "Terminal window", "linux": "terminal window"}
+# These words show in the terminal as well as on the page, so they name the page.
+RELOAD = "reload the life.co page in your browser"
 GET_OLLAMA = {
     "win32": "Install Ollama from https://ollama.com/download.",
     "darwin": "Install Ollama from https://ollama.com/download and open it.",
@@ -116,19 +118,20 @@ def ollama_step(system=sys.platform):
         return f"OLLAMA_HOST sends text to {OLLAMA}, another computer. Start life.co without it."
     models = ollama_models()
     if models is None and (shutil.which("ollama") or any(p.is_file() for p in OLLAMA_APPS)):
-        return f"Ollama is installed but not running. {START_OLLAMA[system]} Then reload this page."
-    pull = f"`{PULL}` in {SHELLS[system]}"
-    if models is None:
-        return f"{GET_OLLAMA[system]} Then run {pull}, and reload this page."
-    return f"Ollama is running but has no model yet. Run {pull}, then reload this page."
+        return f"Ollama is installed but not running. {START_OLLAMA[system]} Then {RELOAD}."
+    if models is None:  # a window that was open before the install does not know the new program yet
+        return f"{GET_OLLAMA[system]} Then open a new {SHELLS[system]}, run `{PULL}`, and {RELOAD}."
+    return f"Ollama is running but has no model yet. Run `{PULL}` in a {SHELLS[system]}, then {RELOAD}."
 
 
 def cloud_step(system=sys.platform):
     """The next step toward a smarter AI outside this computer."""
     system = system if system in SHELLS else "linux"
+    window = SHELLS[system]
     return (
-        f"For better answers, add Claude Code. Run `{GET_CLAUDE[system]}` in {SHELLS[system]}, and run "
-        "`claude` once to sign in. Then close life.co and start it again. Codex works too, if you have ChatGPT."
+        f"For better answers, add Claude Code. Run `{GET_CLAUDE[system]}` in a {window}. When it is done, close "
+        f"life.co and open a new {window}. Run `claude` there to sign in, then start life.co again from that "
+        "window. Codex works too, if you have ChatGPT."
     )
 
 

@@ -280,15 +280,22 @@ class Engine(unittest.TestCase):
     def test_the_next_step_fits_this_computer(self):
         self.ollama(None)
         self.assertIn("ollama.com/install.sh", engine.ollama_step("linux"))
-        self.assertIn("in PowerShell", engine.ollama_step("win32"))
-        self.assertIn("in Terminal", engine.ollama_step("darwin"))
+        self.assertIn("open a new PowerShell window", engine.ollama_step("win32"))
+        self.assertIn("open a new Terminal window", engine.ollama_step("darwin"))
         self.assertIn("install.ps1", engine.cloud_step("win32"))
         self.assertIn("install.sh", engine.cloud_step("darwin"))
+        # A program installed a moment ago is unknown to the window that was already open.
+        self.assertIn("open a new PowerShell window. Run `claude` there", engine.cloud_step("win32"))
+        said = [engine.ollama_step(s) for s in ("win32", "darwin", "linux")]
         self.ollama(None, installed=True)
         self.assertIn("`ollama serve`", engine.ollama_step("linux"))
         self.assertIn("Open the Ollama app", engine.ollama_step("darwin"))
+        said += [engine.ollama_step(s) for s in ("win32", "darwin", "linux")]
         self.ollama([])
         self.assertIn("has no model yet. Run `ollama pull qwen3.5`", engine.ollama_step("win32"))
+        said += [engine.ollama_step(s) for s in ("win32", "darwin", "linux")]
+        for text in said:  # the terminal shows these too, and it has no "this page"
+            self.assertIn("reload the life.co page in your browser", text)
 
     def test_each_missing_ai_says_what_works_until_then(self):
         self.ollama(None)
