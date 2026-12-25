@@ -21,3 +21,4 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: python -m unittest discover tests
+      - run: python tests/check_install.py
