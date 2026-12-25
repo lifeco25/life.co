@@ -58,12 +58,12 @@ const THINGS = {
   other: "M28 110V44C28 24 42 10 60 10S92 24 92 44V110H34Z M78 66m-6 0a6 6 0 1 0 12 0a6 6 0 1 0 -12 0Z",
 };
 const wall = (color) => INK[color] || INK.taupe;
-const room = (color) => `--wall:${wall(color)};--on:${INK[(ROOM[color] || ROOM.taupe)[0]] || ROOM[color][0]};--sheet:${(ROOM[color] || ROOM.taupe)[1]}`;
+const room = (color) => `--wall:${wall(color)};--on:${INK[(ROOM[color] || ROOM.taupe)[0]] || ROOM[color][0]};--sheet:${(ROOM[color] || ROOM.taupe)[1]};--tone:${["rust", "chestnut", "plum"].includes(color) ? "#000" : "#fff"}`;
 
 // Someone new gets a look of their own from their name, and always the same one.
 function lookOf(key) {
   let n = [...key].reduce((sum, c) => (sum * 31 + c.charCodeAt(0)) >>> 0, 7);
-  const from = (list) => { const one = list[n % list.length]; n = Math.floor(n / list.length) + 13; return one; };
+  const from = (list) => { n = Math.imul(n ^ (n >>> 15), 0x2c1b3c6d) >>> 0; n = (n ^ (n >>> 13)) >>> 0; return list[n % list.length]; };
   return [from([0, 1, 2, 3, 4]), from(["night", "rust", "taupe", "mist", "chestnut"]), from(Object.keys(HAIR)), from(["night", "rust", "mauve", "apricot", "mist"]), from(Object.keys(WEAR)), "mist", from(["apricot", "chestnut", "night"]), from([0, 0, 1])];
 }
 
@@ -78,4 +78,10 @@ function figure(key) {
     + `<path d="M3 -184C16 -184 25 -177 25 -154C25 -130 12 -117 0 -117C2 -122 3 -126 1 -130C-1 -132 -1 -134 1 -136C-1 -138 0 -141 1 -142L-7 -146C-5 -152 0 -158 1 -164C2 -172 2 -178 3 -184Z" fill="${dark}"/>${HAIR[style](hue)}`
     + (glasses ? `<g fill="none" stroke="${INK.night}" stroke-width="3"><circle cx="-12" cy="-153" r="8"/><circle cx="11" cy="-153" r="8"/><path d="M-4 -153h7"/></g>` : "");
 }
-if (typeof module !== "undefined") module.exports = { INK, CAST, ROOM, THINGS, wall, room, figure };
+// The fingers of someone who holds a sheet of paper, folded over its top edge.
+function hands(key) {
+  const [face, dark] = SKIN[(CAST[key] || lookOf(key))[0]];
+  const hand = (x) => [0, 1, 2, 3].map((i) => `<rect x="${x + i * 7.4}" y="${i % 3 ? 0 : 2}" width="7" height="${i % 3 ? 19 : 16}" rx="3.5" fill="${i === 3 ? dark : face}"/>`).join("");
+  return hand(-62) + hand(33);
+}
+if (typeof module !== "undefined") module.exports = { INK, CAST, ROOM, THINGS, wall, room, figure, hands };

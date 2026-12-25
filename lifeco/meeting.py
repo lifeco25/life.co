@@ -323,7 +323,7 @@ class Company(Rooms):
         with self.lock:
             case = self.case(key)
             if case["state"] != "door":
-                raise BadFile("Nothing is waiting at the door.")
+                raise BadFile("This meeting has no notes waiting for you.")
             for number, slip in enumerate(case["slips"]):
                 if slip["to"] != "web" and not case["smart"]:
                     continue
@@ -423,7 +423,7 @@ class Company(Rooms):
             list(pool.map(answer, case["asked"]))
         if not self.case(key)["answers"]:
             raise engine.EngineError(
-                "No team had anything to say. Give a team a paper, or let a slip through."
+                "No team had anything to say. Give a team a paper, or let its note be sent."
             )
 
     def finish(self, key):

@@ -9,16 +9,18 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
-  <a href="#" class="brand" aria-label="life.co, start page"><picture><source srcset="logo-dark.svg" media="(prefers-color-scheme: dark)"><img src="logo.svg" alt="" width="52" height="52"></picture><span>life<b>.co</b></span></a>
-  <nav id="tools" aria-label="Main"></nav>
-</header>
+<div id="front">
+  <div id="sign">
+    <a href="#" class="brand" aria-label="life.co, start page"><picture><source srcset="logo-dark.svg" media="(prefers-color-scheme: dark)"><img src="logo.svg" alt="" width="426" height="426"></picture><span>life.co</span></a>
+    <div id="said"></div>
+  </div>
+  <main id="desk" aria-live="polite"></main>
+</div>
 <section id="house" aria-label="Your teams">
+  <div id="reader"></div>
   <div id="rooms"></div>
-  <svg id="ways" aria-hidden="true"></svg>
-  <button id="office"></button>
 </section>
-<main id="desk" aria-live="polite"></main>
+<section id="below"></section>
 <div id="toast" role="status" hidden></div>
 <script src="art.js"></script>
 <script src="app.js"></script>

@@ -107,6 +107,10 @@ def serve(home, port=4224):
     raise SystemExit("life.co could not find a free port between 4224 and 4243.")
 
 
+def asked(case):
+    return list(dict.fromkeys(a["team"] for a in case.get("asked") or []))
+
+
 def state(company):
     cases = company.all()
     short = ("id", "title", "question", "state", "verdict", "created", "private")
@@ -123,7 +127,7 @@ def state(company):
         "engines": ready,
         "ai": ai,
         "teams": rows,
-        "cases": [{k: c.get(k, "") for k in short} for c in cases[:50]],
+        "cases": [{**{k: c.get(k, "") for k in short}, "teams": asked(c)} for c in cases[:50]],
         "twin": company.score(),
         "left": len(company.left()),
     }

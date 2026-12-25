@@ -98,7 +98,7 @@ class Page(unittest.TestCase):
     def test_the_page_hides_every_mark(self):
         """The bars on the page and the marks from the program have to be the same thing."""
         code = (ROOT / "lifeco" / "page" / "app.js").read_text(encoding="utf-8")
-        code = code[code.index("function split(text, marks)") : code.index("// A meeting\n")]
+        code = code[code.index("function split(text, marks)") : code.index("// A meeting")]
         text = "Limit 100/300/100, paid \U0001f3d6 by Quillfeather Bank, (Theo) 24.9%."
         marks = walls.traces(text, "100/300/100 Quillfeather Bank Theo", "") + walls.named(text, ["24.9"])
         run = code + f"\nconsole.log(JSON.stringify(split({json.dumps(text)}, {json.dumps(marks)})))"

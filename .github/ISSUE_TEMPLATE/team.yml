@@ -1,5 +1,5 @@
 name: Suggest a team
-description: A part of life that needs its own room.
+description: A part of life that needs its own team.
 labels: [new team]
 body:
   - type: input
@@ -11,7 +11,7 @@ body:
   - type: textarea
     id: tells
     attributes:
-      label: What may its slips say, and what must it keep back?
+      label: What may its notes say, and what must they leave out?
       description: Please describe kinds of things, not your own details.
     validations:
       required: true

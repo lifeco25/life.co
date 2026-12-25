@@ -6,8 +6,8 @@
 </h1>
 
 <p align="center">
-  <strong>Private AI teams for your own life.</strong><br>
-  A local model reads your papers. A smarter one sees only the slips you let through.
+  <strong>The company that works for you.</strong><br>
+  Teams of AI agents for your own life. Your private papers stay on your computer.
 </p>
 
 <p align="center">
@@ -19,18 +19,20 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/banner.svg" alt="A row of rooms, one for each team. Each room keeps its papers inside. White slips with black bars go through a gap to the front office, where you decide." width="100%">
+  <img src="docs/images/banner.png" alt="Five people from five teams, each holding up a sheet of paper. Some words on the sheets are crossed out." width="100%">
 </p>
 
-The best AI models run on somebody else's computer. The questions that matter most, such as money, health, taxes and work, need papers you would never hand to a stranger. life.co keeps the two apart, and you hold the door.
+What if you had an entire company working for you? One team would know your money, another your health, and a third would look after the house. You would ask a question, the right people would talk it over, and you would get one page to say yes or no to.
 
-![A question goes in. Three teams read their private papers with a local model. Their slips stop at the door, with names, balances and medical details blacked out. After the owner lets them through, a smarter model writes one page to approve, send back or drop.](docs/images/demo.gif)
+To be any good, they would have to read your bank statements and your doctor's notes. Most people do not want to upload those. So in life.co, a model on your own computer reads them and writes a short note. You read the note and cross out what you like. Then a smarter model, such as Claude, works from the note.
 
-*A real meeting for a made-up family, with the waiting cut out. Claude never learned who has the back problem or what the rent is. It wrote "Rent or mortgage: [blank]", and the local model filled in the number at home.*
+![A question is asked. Three teams read their private papers on this computer and hold up their notes, with names, balances and medical details crossed out. After the owner sends the notes, Claude writes one page to approve, send back or drop.](docs/images/demo.gif)
+
+*This is a recorded meeting for a made-up family, with the waiting cut out. The script it wrote for a phone call said "Rent or mortgage: [blank]", and the model at home filled in the number.*
 
 ## Quick start
 
-**1. Get a local model.** Install [Ollama](https://ollama.com/download) and run `ollama pull qwen3.5`. It needs about 7 GB of memory. This is the one that reads your private papers.
+**1. Get a model for your own computer.** Install [Ollama](https://ollama.com/download) and run `ollama pull qwen3.5`. It needs about 7 GB of memory.
 
 **2. Start life.co.** It needs [Python](https://www.python.org/downloads/) 3.10 or newer and no other packages.
 
@@ -40,53 +42,53 @@ cd life.co
 python3 start.py
 ```
 
-No Git? [Download the ZIP](https://github.com/lifeco25/life.co/archive/refs/heads/main.zip), unpack it, and double-click `start.bat` on Windows or `start.command` on a Mac.
+Without Git, [download the ZIP](https://github.com/lifeco25/life.co/archive/refs/heads/main.zip), unpack it, and double-click `start.bat` on Windows or `start.command` on a Mac.
 
-**3. Drop a paper into a room.** A bank export goes to Money, a lab result to Health. Everything you drop is private until you say otherwise. Then ask your first question.
+**3. Drop a paper on a team.** A bank export goes to Money and a lab result to Health. Then ask your first question.
 
-If you have [Claude Code](https://claude.com/claude-code) or [Codex](https://developers.openai.com/codex/cli), you can choose it for the thinking that needs no private paper. Without one, everything stays on your computer.
+If you have [Claude Code](https://claude.com/claude-code) or [Codex](https://developers.openai.com/codex/cli), choose it on the page and it writes the answers. Without one, the model on your computer does everything.
 
-Just looking? The page opens without any AI, and **Watch the example** plays the meeting above.
+You can look around first. The page opens without any AI, and **Watch an example** plays the meeting above.
 
-## Who reads what
+## How a question gets answered
 
-| | Your private papers | The slips you let through | The web |
+1. The front office picks two or three teams and asks each for what it needs.
+2. In each team, the model on your computer reads the private papers one at a time and writes down the facts that matter, such as a date, a limit or a cost. Bank lines are added up by ordinary code.
+3. The notes come to you. Names, numbers and phrases from your papers are already crossed out, and the local model has looked a second time for anything that gives you away in other words. Click a word to hide it or show it.
+4. The smarter model reads your question, the notes you sent and any paper you marked as open. One person on each team answers, another checks the answer, and a skeptic argues against the result.
+5. You get one page. Approve it, send it back or drop it.
+6. The local model fills in the names and amounts that the smarter model left blank. It has to quote your paper for each one. If it cannot, the blank stays.
+
+| | Your private papers | The notes you sent | The web |
 |---|---|---|---|
-| **Local AI**, on your computer | one team at a time | yes | no |
-| **Cloud AI**, if you use one | **never** | yes | no |
-| **Research team** | never | never | only the questions you have read |
+| **The model on your computer** | reads them, one team at a time | reads them | no access |
+| **Claude or Codex** | no access | reads them | no access |
+| **Research team** | no access | no access | searches for the questions you approved |
 
-1. **The front office** splits your question and asks two or three teams for what it needs.
-2. **Inside each room**, a local model reads one paper at a time and writes down the facts that matter: a date, a limit, a cost. Bank lines are added up by ordinary code, not by a model.
-3. **At the door**, every slip stops. Code has blacked out names, numbers and phrases from your papers, and a second look by the local model hides what gives you away in other words. You click any word to hide it or bring it back.
-4. **Outside**, the smarter model puts the facts together. It works with your question, the words you approved and any paper you marked open. One person on each team answers, another one checks, and a skeptic attacks the result.
-5. **You** get one page. Approve it, send it back or drop it.
-6. **Back inside**, the local model fills in the names and numbers that the cloud was never shown. It has to quote the paper for each one, or the blank stays blank.
+The page keeps a list called **What Claude has read**. It holds every text that was sent, word for word, and you can search it for your name. We found a mistake of our own there before the first release: the names of a few spending categories had been sent before anyone approved them. There is a test for that now.
 
-Do not take our word for it. **What has left** on the page shows every text that went to a cloud model, word for word. Type your own name into its box, and it tells you whether it ever left. That page already caught a mistake of ours before release: the names of a few spending categories had gone out before the door. Now nothing said inside a room can leave, and a test makes sure of it.
+You can also keep a whole question on your computer. Switch that on before you ask.
 
-If even the question is private, mark it, and the whole meeting stays on your computer.
+## Why the teams are separate
 
-## Why teams, and why walls
+Agents that work together send each other messages that no person reads. In [a benchmark from 2026](https://arxiv.org/abs/2602.11510), private details leaked in 68.8% of the messages between agents, and in 27.2% of the final answers.
 
-When agents work together, they send each other messages that nobody reads, and that is where private details get out. In [a 2026 benchmark](https://arxiv.org/abs/2602.11510), 68.8% of the messages between agents leaked, compared with 27.2% of the final answers.
+In life.co, Money cannot open what Health knows, and teams do not talk to each other. They write notes, and you can read all of them.
 
-So here, every team works behind a wall. Money cannot see what Health knows, and the two never talk to each other. What reaches the front office is a slip that you can read. The program stays small because it does one thing, which is to guard the walls. Everything a team knows how to do is text, and you can change it.
-
-Will local models soon make this unnecessary? [Epoch AI measured it in December 2026](https://epoch.ai/data-insights/laptop-open-models-eci-gap): models that fit on a laptop trail the best ones by 11.2 months on average, and the gap has been growing. They can read a bank statement today. For the hard thinking, you will probably want both for a while. When a local model is good enough for you, use it for everything, and nothing leaves at all.
+Local models will keep getting better. For now, [the ones that fit on a laptop are about 11 months behind the best ones](https://epoch.ai/data-insights/laptop-open-models-eci-gap), according to Epoch AI, and that gap has grown. They read a bank statement well enough today, and a harder question still goes better with a larger model. When the model on your computer is good enough for you, choose it for everything.
 
 ## The teams
 
-| Team | What it looks after | What its slips may say | What they keep back |
+| Team | Looks after | Its notes may say | They leave out |
 |---|---|---|---|
 | **Money** | income, bills, taxes, what you overpay for | monthly totals, what is left, what a choice would cost | shops, single payments, account numbers, balances |
 | **Work** | jobs, raises, hard conversations, writing | what you can show for yourself, what to ask for | coworkers, pay slips, contracts, anything confidential |
 | **Home** | the house, the car, trips, family | dates that work, what has to be done | names, addresses, school and travel details |
 | **Health** | training, sleep, food, questions for your doctor | what you can do now, and what to avoid | diagnoses, medicines, test results, doctors |
-| **Research** | looks things up on the web | facts, with links | nothing, because it may not hold a private paper |
-| **Front office** | runs the meeting and hands you the page | | nothing, because it only sees slips |
+| **Research** | looks things up on the web | facts, with links | |
+| **Front office** | runs the meeting and writes your page | | |
 
-Health is stricter than the rest: no cloud model ever works in that room, not even on papers you marked open.
+Health only ever uses the model on your computer, even for papers you marked as open.
 
 ## Make your own team
 
@@ -111,58 +113,58 @@ Plan for the time the owner really has, not the time they hope to have.
 - Cut the plan in half if it needs more than two hours a week.
 ```
 
-It gets its own room, its own papers and its own wall. The first person answers and the last one checks. A team file is only text, so it cannot run code or open a door.
+The new team gets its own card and its own papers, and no other team can open them. The first person answers and the last one checks. A team file is text, so it cannot run anything on your computer.
 
-Your own teams stay on your computer. If you write one that would help others, [send it in](CONTRIBUTING.md).
+Your own teams stay in your folder. If you write one that would help others, [send it in](CONTRIBUTING.md).
 
-## It learns what good looks like
+## It learns how you decide
 
-When you send a page back, you say what is wrong. The front office turns that into a line in `what-good-looks-like.md`, and from then on the checkers measure the work against it. The file is yours. You can read it, change it, and take it to another model. One colleague, your twin, guesses your decision before every meeting ends and seals the guess in an envelope, so you can see how well the company knows you.
+When you send a page back, you say what is wrong with it. The front office turns that into a line in `what-good-looks-like.md`, and later work is checked against it. You can read and edit the file.
 
-## Your company is a folder
+One colleague is your twin. Before you decide, it writes down what it thinks you will choose, and you see afterward whether it was right.
+
+## Your files
 
 ```
 company/
-  papers/money/private/     only a local model reads these
-  papers/money/open/        your cloud model may read these
-  teams/                    teams you made for yourself
+  papers/money/private/     read on this computer only
+  papers/money/open/        Claude or Codex may read these
+  teams/                    teams you made
   cases/                    every meeting, as plain files
-  left.jsonl                everything that ever left
+  left.jsonl                every text that was sent
 ```
 
-There is no account, no server and no tracking. Git ignores this folder, so `git pull` updates the program and never touches your papers. To keep it somewhere else, such as an encrypted drive, start with `LIFECO_COMPANY=/path/to/folder python3 start.py`.
+There is no account and no server, and nothing is tracked. Git ignores this folder, so `git pull` updates the program and leaves your papers alone. To keep the folder somewhere else, such as an encrypted drive, start with `LIFECO_COMPANY=/path/to/folder python3 start.py`.
 
 ## Which AI it uses
 
 | | Private papers | Everything else | Good to know |
 |---|---|---|---|
-| [Ollama](https://ollama.com/download) | yes | yes | Free. Alone, it keeps everything at home, but the advice is weaker. |
-| [Claude Code](https://claude.com/claude-code) | never | yes, and web research | Best tested. The meeting above uses it with a local 9B model. |
-| [Codex](https://developers.openai.com/codex/cli) | never | yes | New. It has not been through a full meeting yet, so please report what you see. |
+| [Ollama](https://ollama.com/download) | yes | yes | Free. On its own it gives weaker advice. |
+| [Claude Code](https://claude.com/claude-code) | no | yes, and web research | Best tested. The recorded meeting uses it with a local 9B model. |
+| [Codex](https://developers.openai.com/codex/cli) | no | yes | New. It has not been through a full meeting yet, so please report what you see. |
 
-## Honest limits
+## What it gets wrong
 
-- **You are the last check.** The black bars catch what is copied from your papers, and often what is said in other words. They will miss things. Read the slips.
-- **Local models make mistakes.** On the 153 bank lines of our made-up family, a 9B model with some rules in code sorted 139 the way we would. It was unsure about 5 and got 9 wrong, such as a department store filed under household. You can correct `sorting.csv`, and it remembers.
-- **The walls are in the program.** They do not protect you from other software on your computer. [SECURITY.md](SECURITY.md) lists what is promised, with a test for each promise.
-- **It gives advice and drafts, nothing more.** It cannot send, buy, book or sign. For taxes, law and health, it tells you what to ask a professional.
+- **Some private details will slip past the black bars.** They catch what is copied from your papers and often what is said in other words. Read each note before you send it.
+- **Local models make mistakes.** Of 153 bank lines from our made-up family, a 9B model with a few rules in code sorted 139 the way we would. It was unsure about 5 and got 9 wrong, such as a department store filed under household. You can correct `sorting.csv`, and it remembers.
+- **The separation is in the program.** Other software on your computer can still read the folder. [SECURITY.md](SECURITY.md) lists what is promised, with a test for each promise.
+- **It gives advice and writes drafts.** It cannot send, buy, book or sign. For taxes, law and health, it tells you what to ask a professional.
 
-## What comes next
+## Not built yet
 
-None of this works yet. It is what we want to build, in this order:
+- [ ] Each team in its own sandbox, enforced by the operating system
+- [ ] A small local tool that fetches new bank lines
+- [ ] A tax team that reads your forms at home and prepares questions for your tax preparer
+- [ ] A leak test that anyone can run on any team and any local model
+- [ ] llama.cpp and LM Studio
 
-- [ ] **Walls in the operating system,** so that each room runs in its own locked box.
-- [ ] **Fetchers.** A small local tool that brings in new bank lines, so you do not have to export them.
-- [ ] **A tax room.** Reads your forms at home and prepares the questions for your tax preparer.
-- [ ] **A leak test anyone can run** against any team and any local model, with a public score.
-- [ ] **More engines,** starting with llama.cpp and LM Studio.
-
-Working on something close to this? [Open an issue](https://github.com/lifeco25/life.co/issues) and say hello.
+If you are working on something close to this, [open an issue](https://github.com/lifeco25/life.co/issues) and say hello.
 
 ## Help out
 
-You do not need to write code. A good team comes from someone who knows the work, such as a nurse, a landlord or a tax preparer. If you do write code, try to break a wall. [CONTRIBUTING.md](CONTRIBUTING.md) explains both, and [SECURITY.md](SECURITY.md) says how to report a leak.
+You do not need to write code. The best teams come from people who know the work, such as a nurse, a landlord or a tax preparer. If you do write code, try to get a private word past the bars. [CONTRIBUTING.md](CONTRIBUTING.md) explains both, and [SECURITY.md](SECURITY.md) says how to report a leak.
 
-If you want private papers to stay private while AI gets smarter, a star helps other people find this.
+If life.co is useful to you, a star helps other people find it.
 
 [MIT license](LICENSE). The typeface is [Kumbh Sans](lifeco/page/font-license.txt), under the SIL Open Font License.
