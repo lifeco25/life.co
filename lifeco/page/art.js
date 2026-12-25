@@ -1,7 +1,7 @@
 // Everyone who works here, cut from paper: light from the left, shadow from the right, no outlines.
-const INK = { night: "#140f10", chestnut: "#592d20", rust: "#833f2a", plum: "#4a3336", mauve: "#7d7784", taupe: "#847a71", apricot: "#f2c381", mist: "#dcd7de", wine: "#7a1431" };
+const INK = { night: "#140f10", chestnut: "#592d20", rust: "#833f2a", plum: "#4a3336", mauve: "#7d7784", taupe: "#847a71", apricot: "#f2c381", mist: "#dcd7de" };
 // The shadow side of each coat color.
-const SHADE = { night: "#050303", chestnut: "#3f1e15", rust: "#652d1d", plum: "#33222a", mauve: "#5f5a66", taupe: "#665e57", apricot: "#d9a35c", mist: "#b9b2bd", wine: "#560c21" };
+const SHADE = { night: "#050303", chestnut: "#3f1e15", rust: "#652d1d", plum: "#33222a", mauve: "#5f5a66", taupe: "#665e57", apricot: "#d9a35c", mist: "#b9b2bd" };
 const SKIN = [["#f2c381", "#d39a5c"], ["#c98a5a", "#a5683e"], ["#a0603f", "#7b432a"], ["#e8b48c", "#c78a63"], ["#6f3d2a", "#4f281b"]];
 // A head is centered at 0,-150. Hair is drawn around it, clothes below it.
 const HAIR = {
@@ -23,40 +23,48 @@ const WEAR = {
 };
 // Skin, hair color, hair style, coat, clothes, shirt, trim, glasses.
 const CAST = {
-  chief: [3, "chestnut", "bob", "night", "lapel", "mist", "plum"],
-  skeptic: [4, "night", "flat", "taupe", "tie", "mist", "rust", 1],
-  guardian: [1, "mist", "crop", "wine", "roll", "mist", "chestnut"],
-  twin: [0, "rust", "part", "apricot", "roll", "mist", "rust"],
+  "chief-of-staff": [3, "chestnut", "bob", "night", "lapel", "mist", "plum"],
+  "your-twin": [0, "rust", "part", "apricot", "roll", "mist", "rust"],
+  skeptic: [4, "night", "flat", "chestnut", "tie", "mist", "apricot", 1],
+  planner: [3, "taupe", "bald", "mauve", "tie", "mist", "night"],
+  "bargain-hunter": [4, "night", "curls", "rust", "roll", "mist", "night"],
   numbers: [2, "night", "bun", "chestnut", "vee", "mist", "mist"],
-  planner: [3, "taupe", "bald", "mauve", "tie", "mist", "wine"],
-  bargain: [4, "night", "curls", "rust", "roll", "mist", "night"],
-  career: [1, "night", "part", "mist", "tie", "night", "apricot"],
-  negotiator: [4, "night", "crop", "plum", "lapel", "mist", "night"],
+  "career-partner": [1, "night", "part", "mist", "tie", "night", "apricot"],
+  negotiator: [4, "night", "crop", "night", "lapel", "mist", "mauve"],
   editor: [0, "night", "long", "apricot", "vee", "mist", "chestnut", 1],
-  builder: [2, "mist", "flat", "taupe", "apron", "mist", "chestnut"],
-  cook: [3, "rust", "curls", "mist", "apron", "mist", "wine"],
-  coach: [2, "night", "bald", "rust", "vee", "mist", "mist"],
-  traveler: [4, "mist", "bob", "night", "roll", "mist", "apricot"],
-  researcher: [1, "night", "curls", "mauve", "lapel", "mist", "plum", 1],
-  scientist: [3, "night", "crop", "mist", "lapel", "rust", "mauve"],
-  teacher: [0, "taupe", "bun", "chestnut", "roll", "mist", "apricot"],
   outsider: [2, "chestnut", "long", "taupe", "vee", "mist", "night"],
+  "travel-planner": [4, "mist", "bob", "night", "roll", "mist", "apricot"],
+  builder: [2, "mist", "flat", "mist", "apron", "mist", "chestnut"],
+  family: [1, "rust", "bun", "apricot", "roll", "mist", "rust"],
+  coach: [2, "night", "bald", "apricot", "vee", "mist", "night"],
+  cook: [3, "rust", "curls", "mist", "apron", "mist", "rust"],
+  guardian: [1, "mist", "crop", "mauve", "roll", "mist", "night"],
+  researcher: [1, "night", "curls", "mauve", "lapel", "mist", "night", 1],
+  teacher: [0, "taupe", "bun", "apricot", "roll", "mist", "chestnut"],
+  scientist: [3, "night", "crop", "mist", "lapel", "rust", "mauve"],
 };
-// Each team sits in front of its own color: wall, lettering.
-const TEAMS = { "Front office": ["mauve", "night"], Money: ["apricot", "night"], Work: ["rust", "mist"], Home: ["taupe", "night"], Research: ["plum", "mist"] };
-const SPARE = [["mist", "night"], ["wine", "mist"], ["chestnut", "mist"]];
-
-function teamColors(name) {
-  const order = Object.keys(TEAMS);
-  const [wall, letters] = TEAMS[name] || SPARE[[...name].reduce((n, c) => n + c.charCodeAt(0), 0) % SPARE.length];
-  return { wall: INK[wall], letters: INK[letters], order: order.includes(name) ? order.indexOf(name) : 99 };
-}
+// A room: its wall, its lettering, and the tint of the paper that lies in it.
+const ROOM = {
+  mauve: ["#080506", "#e9e7eb"], apricot: ["night", "#fdf3e4"], rust: ["mist", "#f3e6e1"],
+  taupe: ["night", "#eeebe8"], chestnut: ["mist", "#efe6e3"], plum: ["mist", "#ece7e8"],
+};
+// One object for each team, cut from the same shapes as the logo. Any other team gets a door.
+const THINGS = {
+  money: "M12 18H108V96H92V108H78V96H42V108H28V96H12Z M60 57m-24 0a24 24 0 1 0 48 0a24 24 0 1 0 -48 0Z M60 57m-9 0a9 9 0 1 1 18 0a9 9 0 1 1 -18 0Z",
+  work: "M10 100H110V110H10Z M56 100V58L30 34L38 26L68 54V100Z M22 44L50 10C66 14 72 26 70 38Z",
+  home: "M38 78H82L76 110H44Z M57 74C57 44 40 30 14 28C16 54 32 70 57 74Z M63 74C63 36 78 14 108 8C110 42 94 68 63 74Z",
+  health: "M8 48H18V76H8Z M22 36H36V88H22Z M40 56H80V68H40Z M84 36H98V88H84Z M102 48H112V76H102Z",
+  research: "M14 20H34V108H14Z M38 34H56V108H38Z M60 12H82V108H60Z M88 36L104 31L118 104L102 108Z",
+  other: "M28 110V44C28 24 42 10 60 10S92 24 92 44V110H34Z M78 66m-6 0a6 6 0 1 0 12 0a6 6 0 1 0 -12 0Z",
+};
+const wall = (color) => INK[color] || INK.taupe;
+const room = (color) => `--wall:${wall(color)};--on:${INK[(ROOM[color] || ROOM.taupe)[0]] || ROOM[color][0]};--sheet:${(ROOM[color] || ROOM.taupe)[1]}`;
 
 // Someone new gets a look of their own from their name, and always the same one.
 function lookOf(key) {
   let n = [...key].reduce((sum, c) => (sum * 31 + c.charCodeAt(0)) >>> 0, 7);
   const from = (list) => { const one = list[n % list.length]; n = Math.floor(n / list.length) + 13; return one; };
-  return [from([0, 1, 2, 3, 4]), from(["night", "rust", "taupe", "mist", "chestnut"]), from(Object.keys(HAIR)), from(["night", "rust", "mauve", "wine", "mist"]), from(Object.keys(WEAR)), "mist", from(["apricot", "chestnut", "night"]), from([0, 0, 1])];
+  return [from([0, 1, 2, 3, 4]), from(["night", "rust", "taupe", "mist", "chestnut"]), from(Object.keys(HAIR)), from(["night", "rust", "mauve", "apricot", "mist"]), from(Object.keys(WEAR)), "mist", from(["apricot", "chestnut", "night"]), from([0, 0, 1])];
 }
 
 let drawn = 0;
@@ -70,4 +78,4 @@ function figure(key) {
     + `<path d="M3 -184C16 -184 25 -177 25 -154C25 -130 12 -117 0 -117C2 -122 3 -126 1 -130C-1 -132 -1 -134 1 -136C-1 -138 0 -141 1 -142L-7 -146C-5 -152 0 -158 1 -164C2 -172 2 -178 3 -184Z" fill="${dark}"/>${HAIR[style](hue)}`
     + (glasses ? `<g fill="none" stroke="${INK.night}" stroke-width="3"><circle cx="-12" cy="-153" r="8"/><circle cx="11" cy="-153" r="8"/><path d="M-4 -153h7"/></g>` : "");
 }
-if (typeof module !== "undefined") module.exports = { INK, CAST, TEAMS, teamColors, lookOf, figure };
+if (typeof module !== "undefined") module.exports = { INK, CAST, ROOM, THINGS, wall, room, figure };

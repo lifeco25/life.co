@@ -1,6 +1,5 @@
-# Yours. Never commit these.
-/you/
-/cases/
+# Yours: papers, teams, meetings, and the record of what left. Never commit this folder.
+/company/
 
 __pycache__/
 .ruff_cache/

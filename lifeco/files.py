@@ -1,4 +1,4 @@
-"""Read what the person drops on the page: notes, a resume, old letters."""
+"""Read the papers a person drops on a team: notes, statements, old letters."""
 
 import re
 import shutil
@@ -8,24 +8,12 @@ import zipfile
 from pathlib import Path
 from xml.etree import ElementTree
 
-from .staff import BadFile
+from .teams import BadFile
 
 LIMIT = 10_000_000
 KEEP = 40_000  # characters per file, enough for a long resume or a year of notes
 TEXT = (".md", ".txt", ".csv", ".json", ".tex", ".rtf", ".html", ".org", ".yaml", ".yml")
 WORD = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
-PRIVATE = [
-    (re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+"), "[email]"),
-    (re.compile(r"(?<![\w.])\+?\d?[ .(-]{0,2}\d{3}[ .)-]{1,2}\d{3}[ .-]\d{4}(?!\w)"), "[phone]"),
-    (re.compile(r"(?<!\d)\d{3}-\d{2}-\d{4}(?!\d)"), "[id number]"),
-]
-
-
-def scrub(text):
-    """Take out contact details before any model sees them. Names are handled in the portrait."""
-    for pattern, label in PRIVATE:
-        text = pattern.sub(label, text)
-    return text
 
 
 def safe_name(name):
@@ -67,15 +55,15 @@ def word(name, data):
 
 
 def pdf(name, data):
-    """Use whatever PDF reader this computer has: pypdf, pdftotext, or Claude Code."""
+    """Use whatever PDF reader this computer has. No AI opens the file."""
     with tempfile.TemporaryDirectory(prefix="lifeco-") as folder:
         path = Path(folder) / "file.pdf"
         path.write_bytes(data)
-        for reader in (with_pypdf, with_pdftotext, with_claude):
+        for reader in (with_pypdf, with_pdftotext):
             text = reader(path)
             if text and text.strip():
                 return text
-    raise BadFile(f"I could not read {name} here. Save it as .docx or paste the text.")
+    raise BadFile(f"I could not read {name} here. Save it as text or .docx, or run `pip install pypdf`.")
 
 
 def with_pypdf(path):
@@ -98,15 +86,3 @@ def quiet(line, **extra):
 def with_pdftotext(path):
     program = shutil.which("pdftotext")
     return quiet([program, "-layout", str(path), "-"]) if program else ""
-
-
-def with_claude(path):
-    """Claude Code can open PDFs. It gets one tool, in a folder that holds only this file."""
-    program = shutil.which("claude")
-    if not program:
-        return ""
-    line = [program, "-p", "--no-session-persistence", "--safe-mode", "--strict-mcp-config"]
-    line += ["--tools", "Read", "--allowedTools", "Read(./file.pdf)", "--model", "haiku"]
-    order = b"Read file.pdf. Reply with its full text and nothing else. If you cannot, reply NONE."
-    text = quiet(line, input=order, cwd=path.parent)
-    return "" if text.strip() == "NONE" else text

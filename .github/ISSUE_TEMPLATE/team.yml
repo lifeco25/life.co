@@ -1,0 +1,17 @@
+name: Suggest a team
+description: A part of life that needs its own room.
+labels: [new team]
+body:
+  - type: input
+    id: what
+    attributes:
+      label: What would this team look after?
+    validations:
+      required: true
+  - type: textarea
+    id: tells
+    attributes:
+      label: What may its slips say, and what must it keep back?
+      description: Please describe kinds of things, not your own details.
+    validations:
+      required: true

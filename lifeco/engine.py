@@ -1,7 +1,7 @@
 """Use the AI the person already has. Text goes in, text comes out.
 
-No engine may touch files or run commands. Only a call with web=True can reach the internet, and
-staff.py makes sure that such a call never carries the private profile.
+No engine may touch files or run commands. Only a call with web=True can reach the internet.
+`is_local` decides which engine may read private papers. walls.py holds every call to that answer.
 """
 
 import json
@@ -10,6 +10,7 @@ import shutil
 import subprocess
 import tempfile
 from urllib.error import URLError
+from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
 OLLAMA = os.environ.get("OLLAMA_HOST", "127.0.0.1:11434")
@@ -17,7 +18,7 @@ OLLAMA = (OLLAMA if "://" in OLLAMA else f"http://{OLLAMA}").replace("0.0.0.0", 
 LABELS = {
     "claude": "Claude Code",
     "codex": "Codex",
-    "ollama": "Ollama (runs on this computer)",
+    "ollama": "Ollama",
 }
 MODELS = {"claude": ["sonnet", "opus", "haiku"], "codex": []}
 WEB = ("claude",)  # Codex joins once its web search is proven to work without file access
@@ -51,22 +52,37 @@ def command(engine, model, web):
     raise EngineError(f"There is no engine called {engine}.")
 
 
-def local_models():
+def ollama_models():
+    """What Ollama has here. Its cloud models look alike in the list but run on its servers, so they
+    are left out."""
     try:
         with urlopen(f"{OLLAMA}/api/tags", timeout=1.5) as reply:
-            return [m["name"] for m in json.load(reply)["models"] if "embed" not in m["name"]]
-    except (URLError, OSError, KeyError, ValueError):
+            models = json.load(reply)["models"]
+        return [
+            m["name"]
+            for m in models
+            if "embed" not in m["name"]
+            and not m["name"].endswith(("-cloud", ":cloud"))
+            and not m.get("remote_host")
+            and not m.get("remote_model")
+        ]
+    except (URLError, OSError, KeyError, ValueError, TypeError, AttributeError):
         return []
+
+
+def is_local(engine, model=""):
+    """True only when the text stays on this computer. When in doubt, it does not."""
+    here = urlsplit(OLLAMA).hostname in ("127.0.0.1", "localhost", "::1")
+    return engine == "ollama" and here and not str(model).endswith(("-cloud", ":cloud"))
 
 
 def found():
     """Engines ready on this computer, best first."""
     ready = [name for name in ("claude", "codex") if shutil.which(name)]
-    models = local_models()
     rows = [{"id": e, "label": LABELS[e], "models": MODELS[e], "web": e in WEB} for e in ready]
-    if models:
+    if models := ollama_models():
         rows.append({"id": "ollama", "label": LABELS["ollama"], "models": models, "web": False})
-    return rows
+    return [{**row, "local": is_local(row["id"])} for row in rows]
 
 
 def explain(engine, text):
@@ -107,11 +123,11 @@ def ask(engine, model, prompt, web=False, timeout=420):
 
 
 def ask_ollama(model, prompt, timeout):
-    model = model or next(iter(local_models()), "")
+    model = model or next(iter(ollama_models()), "")
     if not model:
         raise EngineError("Ollama has no model yet. Run `ollama pull qwen3.5` first.")
     body = {"model": model, "prompt": prompt, "stream": False, "think": False}
-    body["options"] = {"num_ctx": 16384, "temperature": 0.6}
+    body["options"] = {"num_ctx": 16384, "temperature": 0}  # it reads and copies, it does not dream
     request = Request(
         f"{OLLAMA}/api/generate", json.dumps(body).encode(), {"Content-Type": "application/json"}
     )
@@ -139,10 +155,10 @@ def first_object(text):
     return None
 
 
-def ask_json(ask_once, prompt, needs):
-    """Ask for a JSON object with the given keys, and give the engine a second chance."""
-    for extra in ("", "\n\nYour last answer could not be read. Reply with the JSON object only."):
-        value = first_object(ask_once(prompt + extra))
-        if value and all(key in value for key in needs):
+def ask_json(ask_once, needs):
+    """Get a JSON object with the given keys, and give the engine a second chance."""
+    for extra in ("", "Your last answer could not be read. Reply with the JSON object only."):
+        value = first_object(ask_once(extra))
+        if value is not None and all(key in value for key in needs):
             return value
     raise EngineError("The answer could not be read twice in a row. A larger model may help.")

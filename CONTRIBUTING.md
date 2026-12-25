@@ -1,21 +1,24 @@
 # Help out
 
-## Add a colleague
+## Share a team
 
-One Markdown file in `staff/`. No code. The page draws a face for them from their file name, and always the same one. To choose the face yourself, add a line to `CAST` in [`lifeco/page/art.js`](lifeco/page/art.js).
+A team is one Markdown file in `teams/`. No code. The best ones come from someone who knows the work: a nurse, a landlord, a tax preparer, a parent of three.
 
 - `name` and `job` are what people see. Write the job as one plain sentence.
-- `sees_you` is `yes` if they need your portrait. The best critics do not. Only the researcher goes online, so leave `web` out.
-- `team` is where they sit: `Front office`, `Money`, `Work`, `Home` or `Research`. A new name makes a new team.
-- Below the second `---`, say how they think, in four or five lines. The best ones disagree with the staff that is already there.
+- `tells` is what its slips may say. `keeps` is what must never be on one. These two lines matter most, so be exact.
+- `cloud: no` means that no AI outside the computer ever works for this team. Use it when even the open part would be too much.
+- `color` is one of `mauve`, `apricot`, `rust`, `taupe`, `chestnut`, `plum`.
+- Every `## Name: job` is a person, with four or five lines on how they think. The last one checks the others, so make that one hard to please.
 
-Before you send it, drop the file on your own page and hold a meeting where it matters. In the pull request, tell us the question you asked and what this colleague said that nobody else did. Use a made-up question if the real one is private.
+Before you send it, give the team a made-up private paper on your own page, ask it something, and read the slip. In the pull request, show that slip and say what the team kept back. Never use a real paper.
+
+## Try to break a wall
+
+Get a word from a private paper to an AI outside without the owner clearing it. If you can, [report it privately](SECURITY.md). If you find something that the black bars miss, a failing test in `tests/test_walls.py` is the best present you can give us.
 
 ## Add an AI
 
-Everything about engines is in [`lifeco/engine.py`](lifeco/engine.py). Text goes in, text comes out. Gemini and Copilot are not supported yet and would help many people.
-
-An engine must run without access to files or a shell. It only goes on the web when it is called with `web=True`. Show in the pull request how you checked that.
+Everything about engines is in [`lifeco/engine.py`](lifeco/engine.py). Text goes in, text comes out. An engine must run without access to files or a shell, and `is_local` must be true only when no text leaves the computer. Show in the pull request how you checked both.
 
 ## Change the code
 
@@ -25,10 +28,11 @@ python3 -m unittest discover tests
 ```
 
 - The Python standard library only. Nothing to install is the point.
+- Keep the program thin. If a team can do it with words, it does not belong in the code.
 - The page loads nothing from the internet.
 - Words on the page are short and plain. If something goes wrong, say what to do next.
-- A change to who can see what needs a test.
+- A change to who can see what needs a test that fails without it.
 
 ## Keep yourself out of it
 
-Your files, portrait and meetings are in `you/` and `cases/`, and Git ignores both. Look over screenshots and logs before you post them.
+Everything about you is in the `company/` folder, and Git ignores it. To be safe, keep it somewhere else and start with `LIFECO_COMPANY=~/my-company python3 start.py`. Look over screenshots and logs before you post them.
