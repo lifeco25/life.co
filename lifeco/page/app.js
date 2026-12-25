@@ -172,7 +172,7 @@ addEventListener("drop", (e) => { e.preventDefault(); take([...e.dataTransfer.fi
 // Asking
 function ask(to) {
   const sample = SAMPLES[to ? to.key : Object.keys(SAMPLES)[new Date().getDate() % 4]];
-  const box = h("textarea", { placeholder: sample ? "For example: " + sample : "", "aria-label": to ? `Your question for ${to.name}` : "What do you need?", oninput: () => (draft.text = box.value) }); box.value = draft.text;
+  const box = h("textarea", { placeholder: sample ? "For example: " + sample : "What should they look into?", "aria-label": to ? `Your question for ${to.name}` : "What do you need?", oninput: () => (draft.text = box.value) }); box.value = draft.text;
   const send = h("button", { class: "go", onclick: act(async () => { const { id } = await api("ask", { question: box.value, private: draft.kept, team: to ? to.key : "" }); draft = { text: "", kept: false }; location.hash = id; }) }, "Ask");
   box.addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) send.click(); });
   const local = S.ai.private && S.ai.open && !S.ai.open.local, note = h("span", { class: "answers-with" });
@@ -228,7 +228,7 @@ function inside(t) {
     !front && h("p", { class: "says" }, h("strong", null, "Its notes say "), t.tells.replace(/\.$/, ""), ". ", h("strong", null, "They leave out "), t.keeps.replace(/\.$/, ""), "."),
     live && !front && !t.web && h("div", { class: "only" }, ask(t)),
     h("div", null, h("h2", null, "Who works here"), h("ul", { class: "crewlist" }, t.people.map((p, i) => h("li", null, face(p.key, t.color), h("div", null, h("strong", null, p.name), h("br"), p.job, i > 0 && i === t.people.length - 1 && !front && !/^Checks/.test(p.job) && " Checks the others."))))),
-    live && t.yours && h("p", null, "You added this team. ", link("Remove it", act(async () => { await api("leave", { team: t.key }); goto(""); await refresh(); })), " Its papers stay in your folder.")];
+    live && t.yours && h("p", null, "You added this team. ", link("Remove it", act(async () => { await api("leave", { team: t.key }); goto(""); await refresh(); })), ". Its papers stay in your folder.")];
 }
 const cap = (text) => text.charAt(0).toUpperCase() + text.slice(1).replace(/\.$/, "");
 function editor(key, side, name, text) {
