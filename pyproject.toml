@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "lifeco"
 version = "0.1.0"
-description = "Private AI teams for your own life. A local model reads your papers, and a smarter one sees only the notes you send."
+description = "Private AI teams for your own life. A local model reads your private papers. A smarter one sees your question, your open papers and the notes you let through."
 requires-python = ">=3.10"
 dependencies = []
 
